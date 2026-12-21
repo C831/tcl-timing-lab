@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tcl Timing Lab | Interactive lessons for beginners</title>
+<meta name="description" content="Learn Tcl through five interactive chip timing lessons. Try pin lookups, buffer estimates and setup checks in your browser using simulated data.">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{--ink:#1c293d;--soft:#526277;--line:#dfe5ec;--blue:#244ec6;--light:#eef3ff;--teal:#087366;--paper:#f6f8fb;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font:16px/1.58 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,p,pre{margin:0}a,button{color:var(--blue);cursor:pointer}a{text-decoration:none}a:hover{text-decoration:underline}
+button,select,input{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid #c8d1df;border-radius:7px;padding:7px 11px;max-width:100%}
+button:hover,select:hover{border-color:#8197c1;background:#f4f7fe}button:disabled{opacity:.42;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #779bfe;outline-offset:3px}
+code,pre,.mono{font: .93em/1.6 var(--mono)}p code,summary code,li code{background:#eef2f7;border-radius:4px;padding:.1em .27em;color:#2e4268;overflow-wrap:anywhere}
+header{border-bottom:1px solid var(--line)}.bar,.layout{max-width:1240px;margin:auto;padding:0 36px}.bar,.brand,form,.tools,.pager,.row,.stepbar,.choices{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar,.pager,.row,.stepbar{justify-content:space-between}.bar{min-height:68px;padding-top:12px;padding-bottom:12px}.brand{font-weight:690;letter-spacing:-.3px;font-size:17px}
+.brand svg{width:28px;height:30px}.brand span{color:var(--soft);font-size:14px;font-weight:450;border-left:1px solid var(--line);padding-left:13px}
+form{font-size:14px;color:var(--soft);gap:7px}input[type=number]{width:82px;font:14px/1.5 var(--mono)}.layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:54px}
+aside{border-right:1px solid var(--line);padding:36px 20px 20px 0;min-height:calc(100vh - 70px)}aside nav{position:sticky;top:28px}
+.eyebrow,nav h2,.kind{color:var(--soft);font-size:11px;letter-spacing:1.45px;text-transform:uppercase;font-weight:720}nav h2{margin:0 0 12px 10px}
+nav a{display:flex;gap:12px;align-items:baseline;padding:10px;border-radius:7px;color:#354459;font-size:14px;line-height:1.4;margin-bottom:5px;font-weight:510}
+nav a span{font:12px var(--mono);color:#667792}nav a.on,nav a:hover{background:var(--light);color:var(--blue);text-decoration:none}nav a.on{font-weight:660}nav a.on span{color:inherit}
+nav hr{border:none;border-bottom:1px solid var(--line);margin:22px 8px}nav p,footer{font-size:13px;color:var(--soft);line-height:1.55}nav p{margin:20px 9px}main{padding:35px 0 44px;max-width:855px;min-width:0}
+.eyebrow{color:var(--blue)}h1{font-size:clamp(26px,3vw,34px);letter-spacing:-1.2px;line-height:1.25;margin:6px 0 10px}h2{font-size:20px;line-height:1.35;letter-spacing:-.4px;margin:26px 0 8px}
+p{max-width:76ch}main p+p{margin-top:9px}.lead{color:#45556b}strong{font-weight:660}.muted{color:var(--soft);font-size:14px}
+.cell{margin:14px 0 16px;border:1px solid #d6dfea;border-radius:9px;overflow:hidden;background:var(--paper)}
+.cellhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 15px;border-bottom:1px solid var(--line);font-size:12px;color:var(--soft);background:#f1f4f9}
+.cellhead b{font:600 13px var(--mono);color:#38569a}.cellhead a{font-weight:540}
+.source{padding:11px 0;overflow-x:auto;tab-size:4;font:14px/1.8 var(--mono);color:#202b42}
+.source div{display:flex;padding:1px 16px 1px 0;align-items:baseline;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}.source div>span{min-width:0;flex:1}
+.ln{font:12px var(--mono);text-align:right;margin-right:16px;color:#697994;flex:0 0 44px}
+.cmd{color:#7741a4;font-weight:570}.var{color:#975208}.call{color:#214fc7;text-decoration:underline;text-decoration-color:#acbff2;text-underline-offset:3px}.source .focus{background:#e5edff;box-shadow:inset 3px 0 var(--blue)}
+.out{background:#fff;padding:13px 17px;border-top:1px solid var(--line);overflow-wrap:anywhere}.out .mono{white-space:pre-wrap;color:#104f4e;display:block;font-weight:550}
+.out p{font-size:15px;margin-top:4px}.out .kind{color:var(--teal);margin:0 0 4px}.example{margin:10px 0;color:var(--teal);font:15px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;padding:14px 16px;border-top:1px solid var(--line);background:white}.controls label{display:flex;flex-direction:column;color:var(--soft);gap:5px;font-size:13px;font-weight:560}.controls input{width:100px}.controls button{margin-left:auto}.controls button,.stepbar button{font-size:13px}
+details{margin:13px 0}summary{cursor:pointer;font-size:14px;color:#284b9d;font-weight:570}details>p{margin-top:8px;font-size:15px}details .cell{margin-bottom:5px}
+.stepbar{padding:9px 15px;border-top:1px solid var(--line);background:#fff;color:var(--soft);font-size:13px}.stepbar .tools{gap:6px}.primary,.next{background:var(--blue);color:white;border:1px solid var(--blue);padding:8px 13px;border-radius:7px;font-weight:580;font-size:14px}.primary:hover,.next:hover{background:#1f41a1;color:white;text-decoration:none}
+.pager{margin:30px 0 18px;border-top:1px solid var(--line);padding-top:19px;font-size:14px}footer{margin-top:16px}.warning{color:#934706!important}
+dl{margin:10px 0}dl div{display:grid;grid-template-columns:minmax(95px,25%) 1fr;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}dt{font-family:var(--mono);color:var(--teal);overflow-wrap:anywhere}dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:6px 10px}th{font-weight:600;color:var(--soft)}.chosen{background:#e9f7f2}.scroll{overflow:auto}
+#refnav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.refTitle{font-family:var(--mono);font-size:clamp(21px,3vw,28px);overflow-wrap:anywhere}
+@media(max-width:910px){.layout{gap:22px;grid-template-columns:190px minmax(0,1fr)}.bar,.layout{padding-left:19px;padding-right:19px}aside{padding-right:12px}}
+@media(max-width:740px){.layout{display:block}aside{padding:12px 0;min-height:auto;border:none;border-bottom:1px solid var(--line)}nav h2,nav hr,nav p,.brand span{display:none}aside nav{display:flex;gap:4px;overflow-x:auto;white-space:nowrap}nav a{margin:0;font-size:13px;padding:8px;gap:6px}main{padding-top:20px}.source{font-size:13px}.ln{flex-basis:32px;margin-right:9px}.bar{min-height:56px}.controls{gap:10px}.controls button{margin-left:0}.stepbar{gap:6px}dl div{display:block}form label{font-size:13px}}
+@media print{aside,header,.pager,button,form{display:none}.layout{display:block}.cell{break-inside:avoid}}
+#tryCode{color:var(--blue);border-color:#b6c8fd;background:var(--light);font-weight:600}
+#tryCode:hover{background:#dfe9ff}.lab{background:white;border-color:#b4c6e7}.lab .cellhead{background:#edf3ff}.task{padding:15px 18px}.task p{margin-top:3px;font-size:15px}
+#practice{scroll-margin-top:12px;border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+#practice h2{margin:0}#practice small,.shortcut{font-size:13px;color:var(--soft)}
+.editor{position:relative;display:flex;background:#f8faff;border-block:1px solid var(--line);box-shadow:inset 3px 0 #8aa9e4}
+.editor:focus-within{box-shadow:inset 3px 0 var(--blue);background:#f5f8ff}
+#gutter,#scratch{font:15px/1.65 var(--mono);padding:13px 0;margin:0;border:none;background:transparent;tab-size:4;white-space:pre}
+#gutter{position:absolute;inset:0 auto 0 0;width:48px;overflow:hidden;text-align:right;color:#7889a5;pointer-events:none;user-select:none}
+#scratch{display:block;width:100%;padding-left:15px;padding-right:15px;margin-left:52px;min-width:0;min-height:110px;resize:vertical;color:#152f55;caret-color:var(--blue);outline:none}
+.runbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:10px 15px}
+.runbar button{font-size:13px}#results{max-height:380px;overflow:auto}#results details{margin:9px 0 0}
+.printed,.solution{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--teal);font-size:15px}
+.solution{margin:12px 0;background:var(--paper);padding:13px;border-radius:6px}
+@media(max-width:600px){#gutter{width:29px}#scratch{margin-left:30px;padding-left:10px}.shortcut{font-size:12px}}
+
+</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 30 32" aria-hidden="true"><rect x="4" y="2" width="24" height="28" rx="4" fill="#254fc3"/><path d="M11 3v26M1 9h6M1 16h6M1 23h6M16 11h7M16 16h5" fill="none" stroke="#d9e5ff" stroke-width="2" stroke-linecap="round"/></svg>Tcl Timing Lab <span>Interactive lessons</span></div>
+<button id="share">Copy lesson link</button>
+</div></header>
+<div class="layout"><aside><nav id="nav" aria-label="Notebook sections"></nav></aside><main id="book"></main></div>
+<noscript>Enable JavaScript to view the local examples and Tcl source.</noscript>
+<script>
+'use strict';
+const src=["", "proc pin_slack {pin} {", "    set match [get_pins $pin]", "    if {![sizeof_collection $match]} {return \"\"}", "    set rising [get_attribute $match max_rise_slack]", "    set falling [get_attribute $match max_fall_slack]", "    return [expr {min($rising, $falling)}]", "}", "set pn U3/A", "set s [pin_slack $pn]", "set row {U3/A (BUF)}", "regexp {(\\S+) \\((\\w+)\\)} $row full pin kind", "set pair [list $pin $kind]", "set path [dict create status VIOLATED slack -35]", "set hold [dict get $path slack]", "set count 1", "if {$gain > 0} {", "    set estimate [expr {ceil(abs($hold) / double($gain))}]", "    set count [expr {min(4, max(1, int($estimate)))}]", "}", "set required [expr {$count * $margin}]", "set options {}", "foreach name {U1/A U2/A U3/A} {", "    set spare [pin_slack $name]", "    if {$spare >= $required} {", "        lappend options [list $name $spare]", "    }", "}", "set ordered [lsort -real -decreasing -index 1 [lreverse $options]]", "set winner [lindex $ordered 0]", "set startWns -10", "set tolerance 0.5", "set floor [expr {$startWns - $tolerance}]", "if {$lowest < 0 || $currentWns < $floor} {", "    puts retry", "} else {", "    puts keep", "}"], defs={pin_slack:1};
+const titles=['Read a Tcl call','Read the report','Count buffers','Choose a pin','Check the change'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const ex={rise:80,fall:65,hold:-35,gain:20,margin:20,wns:-10.6,chk:9};
+const initial={...ex};
+let lesson=1,step=0,serial=0,path=[];
+const chapter=n=>'#lesson-'+n;
+function markup(code,no){
+  return code.split(/(\$\{?\w+\}?|[A-Za-z_]\w*)/g).map((w,j)=>{
+    if(j%2===0)return esc(w);
+    if(w[0]==='$')return '<span class="var">'+esc(w)+'</span>';
+    if(w==='pin_slack')return '<span class="cmd">pin_slack</span>';
+    if(/^(proc|set|if|return|foreach|expr|continue|lassign|lappend|lsort|dict|regexp|catch|incr|break|while|for|puts|else|upvar)$/.test(w))return '<span class="cmd">'+w+'</span>';
+    return esc(w);
+  }).join('')
+}
+function snippet(nums,focus){
+ return '<div class="source">'+nums.map(n=>'<div data-line="'+n+'" class="'+(focus===n?'focus':'')+'"><small class="ln">'+n+'</small><span>'+markup(src[n],n)+'</span></div>').join('')+'</div>'
+}
+const range=(a,b)=>Array.from({length:b-a+1},(_,j)=>a+j);
+const output=(name,k='Example result')=>'<div class="out"><div class="kind">'+k+'</div><div id="'+name+'" aria-live="polite"></div></div>';
+function cell(nums,after='',title='Tcl',focus){
+  const label=nums.length===1?'Line '+nums[0]:'Lines '+nums[0]+'–'+nums[nums.length-1];
+  return '<section class="cell"><div class="cellhead"><b>In ['+(++serial)+']</b><span>'+title+' &nbsp;·&nbsp; '+label+'</span></div>'+snippet(nums,focus)+after+'</section>'
+}
+function inputs(fields){
+ return '<div class="controls">'+fields.map(([key,label])=>'<label>'+label+'<input type="number" step="any" id="'+key+'" value="'+ex[key]+'" '+(key==='gain'||key==='margin'?'min="0"':key==='hold'?'max="-0.000001"':'')+' required></label>').join('')+'<button data-reset="'+fields.map(a=>a[0]).join(',')+'">Reset</button></div>'
+}
+function put(id,formula,why='',warn=false){
+  if($(id))$(id).innerHTML='<span class="mono'+(warn?' warning':'')+'">'+esc(formula)+'</span>'+(why?'<p>'+esc(why)+'</p>':'')
+}
+function why(label,body){return '<details><summary>'+label+'</summary>'+body+'</details>'}
+function heading(title,lead){return '<div class="row"><div class="eyebrow">Lesson '+lesson+' of 5</div><button id="tryCode">✎ Practice Tcl ↓</button></div><h1>'+title+'</h1><p class="lead">'+lead+'</p>'}
+function stepper(){return '<div class="stepbar"><span id="stepname"></span><div class="tools"><button id="backstep">← Back</button><button class="primary" id="forward">Next step →</button></div></div>'}
+function first(){
+ return heading('Read your first Tcl call','Explore chip timing through five short lessons. Type code in <strong>Practice Tcl</strong> at any time. The examples use fictional pins and simulated timing readings.')+
+ '<h2>How much time is left?</h2><p>A pin is a connection on a circuit element. For pin <code>U3/A</code>, we want to know how much later a signal could arrive and still meet its deadline. This spare time is called <strong>setup slack</strong>.</p>'+
+ cell([8,9],output('answer','Result in picoseconds'))+
+ '<p><code>set pn U3/A</code> stores a pin name. <code>$pn</code> reads it back. Tcl runs <code>pin_slack</code> inside the square brackets first and stores the answer in <code>s</code>.</p>'+
+ '<h2>Follow the call</h2><p>A procedure is a named group of commands. Change either timing reading, then use <strong>Next step</strong> to follow the highlighted line.</p>'+
+ cell(range(1,7),inputs([['rise','Rise slack (ps)'],['fall','Fall slack (ps)']])+stepper()+output('trace','What Tcl knows now'),'pin_slack',1)+
+ why('Why use the lower reading?', '<p>Both transitions have to meet the deadline. If a rise has 80 picoseconds to spare and a fall has 65, an extra 70 would make the fall 5 picoseconds late.</p>')
+}
+function second(){
+ return heading('Read a timing report','A hold check asks whether data arrives too early. A negative hold slack means the check failed. Look for the names of the pins that the signal passes through.')+
+ '<pre class="example">Startpoint: START\nEndpoint: END\n  START/Q (DFF)\n  U1/A (INV)\n  U2/A (BUF)\n  U3/A (BUF)\n  END/D (DFF)\n  slack (VIOLATED) -35</pre>'+
+ '<h2>Separate the pin from its cell type</h2>'+cell(range(10,12),output('pair','One pin row'))+
+ '<p>The pattern inside <code>regexp</code> captures two pieces of text. <code>pin</code> receives the name and <code>kind</code> receives the text in parentheses. <code>list</code> keeps both together.</p>'+
+ '<h2>Store the hold slack</h2>'+cell([13,14],output('record','One example path'))+
+ '<p>A dictionary stores values under labels. The example uses the last report row to make a dictionary by hand. <code>dict get</code> retrieves the number under the label <code>slack</code>.</p>'
+}
+function third(){
+ return heading('How many buffers do we need?', 'A buffer delays the signal. This can help when data arrives too early, but it also reduces setup slack. Start with the sample violation or change the value below.')+
+ '<h2>Estimate a buffer count</h2>'+cell(range(15,19),inputs([['hold','Hold slack (ps)'],['gain','Hold gain per buffer (ps)']])+output('count'))+
+ '<p><code>abs</code> gives the size of the violation. Divide that by the estimated improvement per buffer. <code>ceil</code> rounds up because a circuit can only have a whole number of buffers. Here the limit is four.</p>'+
+ '<h2>Reserve enough setup slack</h2>'+cell([20],inputs([['margin','Setup required per buffer (ps)']])+output('need'))+
+ '<p>Hold gain estimates how much a buffer helps. The setup margin tells us how much room to reserve. These are separate estimates.</p>'
+}
+function fourth(){
+ return heading('Which pin should get the buffers?', 'Compare three data input pins. A candidate needs enough setup slack to accommodate all the estimated buffers.')+
+ '<h2>Collect the choices</h2>'+cell(range(21,27),inputs([['rise','U3/A rise (ps)'],['fall','U3/A fall (ps)']])+output('candidates','Example pins'))+
+ '<p><code>foreach</code> visits one pin at a time. If the pin has enough time, <code>lappend</code> adds its name and slack to the list of choices.</p>'+
+ '<h2>Pick the largest margin</h2>'+cell([28,29],output('winner'))+
+ '<p>The pin name is at position 0 and slack is at position 1. <code>lreverse</code> puts the later pins first. Sorting by slack keeps that order when two readings tie.</p>'
+}
+function fifth(){
+ return heading('Keep the change or try again?', 'A real flow would update timing after inserting buffers. Here you can try possible timing results without a design database.')+
+ '<div id="planned" class="example"></div>'+
+ '<h2>Check two limits</h2><p>Worst negative slack (WNS) is our worst setup result. Suppose it started at −10 ps. We allow it to drop by 0.5 ps. The new buffer pins must each have at least 0 ps of setup slack.</p>'+
+ cell(range(30,37),inputs([['chk','Lowest new pin slack (ps)'],['wns','Current WNS (ps)']])+output('verdict','Decision for this attempt'))+
+ '<p>The two vertical bars mean “or”. Either failed test triggers a retry. Try entering −10.5 and then −10.6 for the current WNS. What changes?</p>'+
+ why('Does this mean hold timing is fixed?','<p>No. These checks protect setup timing. A fresh hold check is necessary to find out whether the original violation cleared.</p>')
+}
+function fmt(x){return Number.isFinite(x)?String(Number(x.toPrecision(12))):'out of range'}
+function calc(){
+ const {rise,fall,hold,gain,margin}=ex;
+ const slack=Math.min(rise,fall),raw=gain>0?Math.ceil(-hold/gain):1;
+ const count=Math.min(4,Math.max(1,raw)),need=margin*count;
+ const pins=[['U1/A',25,1],['U2/A',65,2],['U3/A',slack,3]];
+ const ranked=pins.filter(p=>p[1]>=need).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
+ return {slack,raw,count,need,pins,ranked}
+}
+function update(){
+ if(refreshPractice)refreshPractice();
+ const {rise,fall,hold,gain,margin,chk,wns}=ex;
+ const {slack,raw,count,need,pins,ranked}=calc();
+ const r=fmt(rise),f=fmt(fall),s=fmt(slack),b=count===1?'1 buffer':count+' buffers';
+ if(lesson===1){
+   put('answer','set s '+s, (slack<0?'There is already a setup violation of '+fmt(-slack)+' ps.':s+' ps of setup slack remains.')+' '+(rise===fall?'Both readings are equal.':(rise<fall?'Rise':'Fall')+' is the limiting transition.'));
+   const steps=[
+    [1,'pin = U3/A','The procedure receives the value of pn. The name for that value inside the procedure is pin.'],
+    [2,'match = collection containing U3/A','The simulated timing tool finds the pin object by name.'],
+    [3,'!1   →   false','We found one pin. With no match, the procedure would stop here and return empty text.'],
+    [4,'set rising '+r,'A rise is a signal changing from 0 to 1. Read its setup slack.'],
+    [5,'set falling '+f,'A fall is a change from 1 to 0. This transition can have a different deadline.'],
+    [6,'min('+r+', '+f+')   →   return '+s,'Both transitions must fit, so the smaller slack controls the decision.'],
+    [9,'set s [pin_slack U3/A]   →   set s '+s,'Return to the caller. The variable s now holds '+s+'.']
+   ];
+   let [n,a,desc]=steps[step];
+   document.querySelectorAll('[data-line]').forEach(node=>node.classList.toggle('focus',Number(node.dataset.line)===n));
+   $('stepname').textContent='Step '+(step+1)+' of 7  ·  Line '+n;
+   $('backstep').disabled=step===0;$('forward').textContent=step===6?'Start over':'Next step →';
+   put('trace',a,desc)
+ }else if(lesson===2){
+   put('pair','pin = U3/A     kind = BUF     →     U3/A BUF');
+   put('record','slack   −35 ps\nstatus  VIOLATED\npins    U1/A → U2/A → U3/A → END/D')
+ }else if(lesson===3){
+   put('count',gain===0?'No estimate supplied → 1 buffer':fmt(-hold)+' ÷ '+fmt(gain)+' = '+fmt(-hold/gain)+'   →   '+b,raw>4?'Rounded up, the estimate needs '+fmt(raw)+' buffers. The default limit caps this at four.':gain===0?'Zero turns the estimate off. The starting count stays at one.':'The estimate uses the hold violation from the report.');
+   put('need',fmt(margin)+' ps × '+count+' = '+fmt(need)+' ps','A candidate needs at least '+fmt(need)+' ps of setup slack before insertion.')
+ }else if(lesson===4){
+   $('candidates').innerHTML='<p>Required setup slack <strong>'+fmt(need)+' ps</strong> · <a href="#lesson-3">Change buffer settings</a></p><div class="scroll"><table><thead><tr><th>Pin</th><th>Slack</th><th>Test</th><th>Rank</th></tr></thead><tbody>'+pins.map(p=>{let rank=ranked.indexOf(p);return '<tr class="'+(rank===0?'chosen':'')+'"><td>'+p[0]+'</td><td>'+fmt(p[1])+' ps</td><td>'+(rank>=0?'Keep':'Skip')+'</td><td>'+(rank<0?'—':rank+1)+'</td></tr>'}).join('')+'</tbody></table></div>';
+   put('winner',ranked.length?ranked.map(p=>p[0]).join(' → '):'No qualifying pin',ranked.length?(ranked.length>1&&ranked[0][1]===ranked[1][1]?'The first two tie at '+fmt(ranked[0][1])+' ps. The later pin wins.':ranked[0][0]+' has the most available setup slack among eligible pins.'):'The script records no_margin and skips insertion.')
+ }else if(lesson===5){
+   const pin=ranked.length?ranked[0][0]:null;
+   $('planned').textContent=pin?'First attempt    '+b+' at '+pin:'No eligible pin. Change the inputs in lesson 3 or 4.';
+   const bad=chk<0||wns< -10.5;
+   const next=ranked[1]?'Try '+ranked[1][0]+' next.':'No candidate remains for this path.';
+   put('verdict',!pin?'no_margin':fmt(chk)+' < 0   →   '+(chk<0)+(chk<0?'  (the WNS test is skipped)':'\n'+fmt(wns)+' < −10.5   →   '+(wns< -10.5)),!pin?'No timing check runs without an insertion.':bad?'Request removal of the buffers at '+pin+'. '+next:'Keep the change at '+pin+'. Record one accepted path.',bad&&!!pin)
+ }
+}
+
+// The practice worker implements a small, local Tcl subset. Names and values
+// are kept in Maps. No code is evaluated as JavaScript or passed to a shell.
+function practiceWorker(){
+ self.onmessage=({data:{code,helpers,pins}})=>{
+ const procs=new Map(),top=new Map(),points=new Map(pins);
+ let printed='',budget=24000,depth=0,current=1,outerLine=1;
+ const fail=msg=>{throw new Error(msg)};
+ const tick=()=>{if(--budget<0)fail('Too many steps. Check your loop condition.')};
+ const limit=x=>{x=String(x);if(x.length>32768)fail('A value got too long. Try a smaller example.');return x};
+ const read=(env,k)=>env.has(k)?env.get(k):fail('Unknown variable “'+k+'”. Set it first, for example: set '+k+' 10');
+ const number=x=>String(x).trim()!==''&&Number.isFinite(Number(x))?Number(x):fail('Expected a number, got “'+x+'”.');
+ const integer=x=>Number.isInteger(number(x))?Number(x):fail('Expected a whole number, got “'+x+'”.');
+ function truth(x){
+   if(/^(yes|true|on)$/i.test(x))return true;
+   if(/^(no|false|off)$/i.test(x))return false;
+   return number(x)!==0
+ }
+ function quote(s){
+   if(s==='')return '{}';
+   if(!/[\s{}"$;\[\]\\]/.test(s))return s;
+   let d=0;
+   for(const c of s){if(c==='{')d++;if(c==='}')d--;if(d<0)break}
+   if(d===0&&!s.includes('\\'))return '{'+s+'}';
+   return s.replace(/[\s{}"$;\[\]\\]/g,c=>c==='\n'?'\\n':'\\'+c)
+ }
+ const joinList=a=>limit(a.map(quote).join(' '));
+ function escapeChar(s){
+   const c=s.text[s.i++];return c==='n'?'\n':c==='t'?'\t':c==='r'?'\r':c===undefined?'\\':c
+ }
+ function braced(s){
+   const a=++s.i;let d=1;
+   while(s.i<s.text.length){
+     const c=s.text[s.i++];
+     if(c==='\\'){s.i++;continue}
+     if(c==='{')d++;
+     if(c==='}'&&!--d)return s.text.slice(a,s.i-1)
+   }
+   fail('Missing closing brace }. Check the group that starts with {.')
+ }
+ function variable(s,env,run){
+   s.i++;
+   if(s.text[s.i]==='{'){let k=braced(s);return run?read(env,k):''}
+   const m=/^\w+/.exec(s.text.slice(s.i));if(!m)return '$';
+   s.i+=m[0].length;return run?read(env,m[0]):''
+ }
+ function word(s,env,mode='script',run=true){
+   const t=s.text;let value='',quoted=t[s.i]==='"',group=t[s.i]==='{';
+   if(group)value=braced(s);
+   else{
+     if(quoted)s.i++;
+     let closed=!quoted;
+     while(s.i<t.length){
+       const c=t[s.i];
+       if(quoted&&c==='"'){s.i++;closed=true;break}
+       if(!quoted&&(/\s/.test(c)||(mode==='script'&&(c===';'||(s.inner&&c===']')))))break;
+       if(c==='\\'){s.i++;value+=escapeChar(s)}
+       else if(c==='$'&&mode!=='list')value+=variable(s,env,run);
+       else if(c==='['&&mode!=='list'){s.i++;value+=script(s,env,true,run)}
+       else{value+=c;s.i++}
+       if(value.length>32768)fail('Use a shorter word.')
+     }
+     if(!closed)fail('Missing closing double quote ".')
+   }
+   if((group||quoted)&&s.i<t.length&&mode!=='expr'&&!/\s/.test(t[s.i])&&!(mode==='script'&&(t[s.i]===';'||s.inner&&t[s.i]===']')))fail('Add a space after the closing '+(group?'brace.':'quote.'));
+   return value
+ }
+ function splitList(text){
+   const s={text,i:0};let a=[];
+   while(s.i<text.length){
+     if(/\s/.test(text[s.i])){s.i++;continue}
+     tick();a.push(word(s,null,'list'))
+   }
+   return a
+ }
+ function script(s,env,inner=false,run=true){
+   if(++depth>60)fail('Too many nested calls.');
+   const old=s.inner;s.inner=inner;
+   let result='';const t=s.text;
+   try{
+     while(s.i<t.length){
+       while(s.i<t.length&&/[\s;]/.test(t[s.i]))s.i++;
+       if(s.i>=t.length)break;
+       if(inner&&t[s.i]===']'){s.i++;return result}
+       if(t[s.i]==='#'){while(s.i<t.length&&t[s.i]!=='\n')s.i++;continue}
+       tick();
+       let a=[],line=1+t.slice(0,s.i).split('\n').length-1;
+       if(depth===1)outerLine=line;
+       current=line;
+       while(s.i<t.length){
+         let c=t[s.i];
+         if(c===';'||c==='\n'||inner&&c===']')break;
+         if(/\s/.test(c)){s.i++;continue}
+         a.push(word(s,env,'script',run))
+       }
+       if(run&&a.length){current=line;result=limit(command(a[0],a.slice(1),env))}
+     }
+     if(inner)fail('Missing closing bracket ]. Check the command inside [ ].');
+     return result
+   }finally{s.inner=old;depth--}
+ }
+ const run=(t,env)=>script({text:t.replace(/\\\n[ \t]*/g,' '),i:0},env);
+ function expr(text,env){
+   const s={text,i:0};
+   const space=()=>{while(s.i<text.length&&/\s/.test(text[s.i]))s.i++};
+   const eat=c=>{space();if(text.startsWith(c,s.i)){s.i+=c.length;return true}return false};
+   const priority=new Map([['||',1],['&&',2],['eq',3],['ne',3],['==',3],['!=',3],['in',3],['ni',3],['<',4],['>',4],['<=',4],['>=',4],['+',5],['-',5],['*',6],['/',6],['%',6]]);
+   const funcs=new Map([['int',Math.trunc],['ceil',Math.ceil],['floor',Math.floor],['abs',Math.abs],['min',Math.min],['max',Math.max],['double',Number],['sqrt',Math.sqrt],['round',x=>Math.sign(x)*Math.round(Math.abs(x))]]);
+   const isInt=v=>/^[+-]?\d+$/.test(v);
+   const val=(v,flt=false)=>Number.isFinite(v)?(flt&&Number.isInteger(v)?v+'.0':String(v)):fail('The calculation is outside the supported numeric range.');
+   function atom(active){
+     tick();space();
+     if(eat('(')){let x=parse(0,active);if(!eat(')'))fail('Missing ) in the expression.');return x}
+     const c=text[s.i];
+     if(c==='!'||c==='-'||c==='+'){s.i++;let x=atom(active);return !active?'':c==='!'?String(+!truth(x)):val((c==='-'?-1:1)*number(x),!isInt(x))}
+     if(c==='$')return variable(s,env,active);
+     if(c==='['){s.i++;return script(s,env,true,active)}
+     if(c==='{'||c==='"')return word(s,env,'expr',active);
+     const m=/^(?:(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[a-zA-Z_]\w*)/.exec(text.slice(s.i));
+     if(!m)fail('Expected a value in the expression near “'+text.slice(s.i,s.i+18)+'”.');
+     const w=m[0];s.i+=w.length;
+     if(/^[0-9.]/.test(w))return w;
+     if(/^(yes|no|true|false|on|off)$/i.test(w))return w;
+     if(!eat('('))fail('Use $'+w+' to read a variable, or quote it as text.');
+     let a=[];if(!eat(')')){do{a.push(parse(0,active))}while(eat(','));if(!eat(')'))fail('Missing ) after '+w+'.')}
+     if(!active)return '';
+     if(!funcs.has(w))fail('Math function '+w+' is unavailable in this practice cell.');
+     if(!a.length||(!['min','max'].includes(w)&&a.length!==1))fail('Check the number of inputs to '+w+'.');
+     return val(funcs.get(w)(...a.map(number)),w==='double'||w==='ceil'||w==='floor'||w==='sqrt'||(['min','max','abs'].includes(w)&&a.some(x=>!isInt(x))))
+   }
+   function calc(op,a,b){
+     if(op==='eq'||op==='ne')return String(+((a===b)===(op==='eq')));
+     if(op==='in'||op==='ni')return String(+(splitList(b).includes(a)===(op==='in')));
+     if(op==='&&'||op==='||')return String(+truth(b));
+     let x=a,y=b;
+     if(a.trim()&&b.trim()&&Number.isFinite(Number(a))&&Number.isFinite(Number(b))){x=Number(a);y=Number(b)}
+     switch(op){
+       case '==':return String(+(x===y));case '!=':return String(+(x!==y));
+       case '<':return String(+(x<y));case '>':return String(+(x>y));
+       case '<=':return String(+(x<=y));case '>=':return String(+(x>=y))
+     }
+     x=number(a);y=number(b);const flt=!isInt(a)||!isInt(b);
+     if((op==='/'||op==='%')&&y===0)fail('Cannot divide by zero.');
+     if(op==='%')return val(integer(a)-Math.floor(x/y)*integer(b));
+     return val(op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:flt?x/y:Math.floor(x/y),flt)
+   }
+   function parse(min,active){
+     let a=atom(active);
+     while(true){
+       space();const m=/^(?:&&|\|\||[<>!=]=|eq\b|ne\b|in\b|ni\b|[<>+*\/%-])/.exec(text.slice(s.i));
+       if(!m||priority.get(m[0])<min)break;
+       const op=m[0];s.i+=op.length;
+       const skip=active&&(op==='&&'&&!truth(a)||op==='||'&&truth(a));
+       const b=parse(priority.get(op)+1,active&&!skip);
+       if(active)a=skip?(op==='&&'?'0':'1'):calc(op,a,b)
+     }
+     if(min===0&&eat('?')){
+       const yes=active&&truth(a),b=parse(0,yes);
+       if(!eat(':'))fail('A conditional expression needs : for the second choice.');
+       const c=parse(0,active&&!yes);a=yes?b:c
+     }
+     return a
+   }
+   let ans=parse(0,true);space();
+   if(s.i!==text.length)fail('Unexpected expression text “'+text.slice(s.i,s.i+25)+'”.');
+   return ans
+ }
+ class Flow{constructor(type,value=''){this.type=type;this.value=value}}
+ function command(cmd,a,env){
+   const [x,y,z]=a;
+   const check=(min,max,usage)=>{if(a.length<min||a.length>max)fail('Try '+cmd+' '+usage+'.')};
+   const save=(k,v)=>{env.set(k,limit(v));return v};
+   if(procs.has(cmd)){
+     const [params,body]=procs.get(cmd),local=new Map();
+     let j=0;
+     for(const p of params){
+       const [k,def]=splitList(p);
+       if(k==='args'&&p===params[params.length-1]){local.set(k,joinList(a.slice(j)));j=a.length;break}
+       if(j>=a.length&&def===undefined)fail('Missing input '+k+' for '+cmd+'.');
+       local.set(k,j<a.length?a[j++]:def)
+     }
+     if(j<a.length)fail('Too many inputs for '+cmd+'.');
+     try{return run(body,local)}catch(e){if(e.type==='return')return e.value;throw e}
+   }
+   switch(cmd){
+    case 'set':check(1,2,'name value');return a.length===1?read(env,x):save(x,y);
+    case 'puts':case 'echo':{
+      const no=x==='-nonewline';check(no?2:1,no?2:1,'$variable');
+      printed=limit(printed+(no?y:x+'\n'));return ''
+    }
+    case 'expr':check(1,Infinity,'{formula}');return expr(a.join(' '),env);
+    case 'incr':check(1,2,'name ?amount?');return save(x,String(integer(env.has(x)?read(env,x):'0')+(y===undefined?1:integer(y))));
+    case 'append':return save(x,(env.get(x)||'')+a.slice(1).join(''));
+    case 'list':return joinList(a);
+    case 'llength':check(1,1,'$items');return String(splitList(x).length);
+    case 'lappend':check(1,Infinity,'name item');return save(x,joinList(splitList(env.get(x)||'').concat(a.slice(1))));
+    case 'lassign':{
+      check(2,Infinity,'$items name ...');const items=splitList(x);a.slice(1).forEach((k,i)=>save(k,items[i]||''));return joinList(items.slice(a.length-1))
+    }
+    case 'lreverse':check(1,1,'$items');return joinList(splitList(x).reverse());
+    case 'lrange':case 'lindex':{
+      check(cmd==='lrange'?3:2,cmd==='lrange'?3:Infinity,'$items index');
+      const pos=(k,len)=>/^end(-\d+)?$/.test(k)?len-1+Number(k.slice(3)):integer(k);
+      if(cmd==='lrange'){const items=splitList(x);return joinList(items.slice(Math.max(0,pos(y,items.length)),Math.max(0,pos(z,items.length)+1)))}
+      let ans=x;for(const key of a.slice(1)){const items=splitList(ans);ans=items[pos(key,items.length)]||''}return ans
+    }
+    case 'join':check(1,2,'$items ?separator?');return splitList(x).join(y===undefined?' ':y);
+    case 'lsort':{
+      check(1,Infinity,'?options? $items');let index,dir=1,num=false;
+      for(let i=0;i<a.length-1;i++){
+        if(a[i]==='-index')index=integer(a[++i]);
+        else if(a[i]==='-decreasing')dir=-1;
+        else if(a[i]==='-increasing')dir=1;
+        else if(['-real','-integer'].includes(a[i]))num=true;
+        else fail('Unsupported sort option '+a[i])
+      }
+      const items=splitList(a[a.length-1]).map(v=>{let key=index===undefined?v:splitList(v)[index];if(key===undefined)fail('Missing sort index '+index+'.');return [v,num?number(key):key]});
+      return joinList(items.sort((p,q)=>dir*(p[1]<q[1]?-1:p[1]>q[1]?1:0)).map(p=>p[0]))
+    }
+    case 'dict':{
+      check(1,Infinity,'create key value ... or dict get $record key');
+      const items=x==='create'?a.slice(1):splitList(y||'');if(items.length%2)fail('Each dictionary key needs a value.');
+      const map=new Map();for(let i=0;i<items.length;i+=2)map.set(items[i],items[i+1]);
+      if(x==='create')return joinList(Array.from(map).flat());
+      if(x==='exists')return map.has(z)?'1':'0';
+      if(x==='get'){if(!map.has(z))fail('No dictionary entry named '+z+'.');return map.get(z)}
+      fail('Try dict create or dict get.')
+    }
+    case 'regexp':{
+      check(2,Infinity,'{pattern} $line -> name ...');if(x.length>512)fail('Use a shorter pattern.');
+      const hit=new RegExp(x).exec(y);if(!hit)return '0';
+      a.slice(2).forEach((k,j)=>save(k,hit[j]||''));return '1'
+    }
+    case 'string':{
+      if(x==='is'){
+        const v=a[a.length-1];
+        if(y==='double')return String(+(v.trim()!==''&&Number.isFinite(Number(v))));
+        if(y==='true')return String(+/^(true|yes|1|on)$/i.test(v));
+        if(y==='integer')return String(+/^[+-]?\d+$/.test(v))
+      }
+      if(x==='length')return String(y.length);
+      if(x==='match'){
+        const pat=a[a.length-2].replace(/[.+^$(){}|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.');
+        return String(+new RegExp('^'+pat+'$',a.includes('-nocase')?'i':'').test(a[a.length-1]))
+      }
+      fail('Try string match or string is double -strict.')
+    }
+    case 'info':if(x==='exists')return env.has(y)?'1':'0';fail('Try info exists name.');
+    case 'proc':check(3,3,'name {inputs} {body}');procs.set(x,[splitList(y),z]);return '';
+    case 'return':check(0,1,'?value?');throw new Flow('return',x);
+    case 'break':case 'continue':throw new Flow(cmd);
+    case 'if':{
+      let i=0;
+      while(i<a.length){
+        if(a[i]==='else')return run(a[i+1]||'',env);
+        if(a[i]==='elseif')i++;
+        if(i===a.length-1)return run(a[i],env);
+        const test=a[i++];if(a[i]==='then')i++;
+        const body=a[i++];if(truth(expr(test,env)))return run(body,env)
+      }
+      return ''
+    }
+    case 'foreach':case 'for':case 'while':{
+      const each=cmd==='foreach',loop=cmd==='for',len=each?3:loop?4:2;
+      check(len,len,each?'name $items {body}':loop?'{start} {test} {next} {body}':'{test} {body}');
+      const items=each?splitList(y):[],names=each?splitList(x):[];let i=0;
+      if(loop)run(x,env);
+      while(each?i<items.length:truth(expr(loop?y:x,env))){
+        tick();if(each)for(const k of names)save(k,items[i++]||'');
+        try{run(a[len-1],env)}catch(e){if(e.type==='break')break;if(e.type!=='continue')throw e}
+        if(loop)run(z,env)
+      }
+      return ''
+    }
+    case 'get_pins':{const k=a[a.length-1];return points.has(k)?k:''}
+    case 'sizeof_collection':return String(splitList(x).length);
+    case 'get_attribute':{
+      let pin=points.get(a[a.length-2]);if(!pin)return '';
+      switch(a[a.length-1]){case 'max_rise_slack':return String(pin[0]);case 'max_fall_slack':return String(pin[1]);case 'direction':return 'in';case 'is_clock_pin':return 'false'}
+      fail('Try max_rise_slack or max_fall_slack.')
+    }
+    default:fail('Unknown or unsupported command “'+cmd+'”. Check the spelling or open “Available commands”.')
+   }
+ }
+ try{
+   run(helpers,top);
+   let value='';
+   try{value=run(code,top)}catch(e){if(e.type==='return')value=e.value;else throw e}
+   self.postMessage({printed,value,vars:Array.from(top).filter(([k])=>k!=='->').slice(0,25).map(([k,v])=>[k.slice(0,80),v.slice(0,300)])})
+ }catch(e){self.postMessage({printed,error:e.message||('Use '+e.type+' inside a loop.'),line:outerLine})}
+}
+}
+
+const tasks=[
+ {
+  title:'Read a pin’s slack',
+  prompt:'Type <code>set s [pin_slack $pn]</code> on the next line, then <code>puts $s</code> to print the result. Try replacing <code>U3/A</code> with <code>U1/A</code>.',
+  starter:'set pn U3/A\n',
+  answer:'set s [pin_slack $pn]\nputs $s',
+  hint:'A variable name on its own tells set where to write. A dollar sign reads the value back. The practice pins are U1/A, U2/A, U3/A and END/D.'
+ },
+ {
+  title:'Collect a pin and its cell type',
+  prompt:'Add a pair to <code>pins</code> using <code>lappend</code> and <code>list</code>. Print the resulting list. Then add a second pin.',
+  starter:'set pins {}\nset pin U3/A\nset ref BUF\n',
+  answer:'lappend pins [list $pin $ref]\nputs $pins',
+  hint:'Use list to keep the two values together. The first input to lappend is the name of the list variable, without a dollar sign.'
+ },
+ {
+  title:'Calculate the required slack',
+  prompt:'Multiply <code>thr</code> by <code>nbuf</code> using <code>expr</code>. Store the answer in <code>need</code> and print it. Try changing the hold violation to −55 ps.',
+  starter:'set slack -35\nset per_buf 20\nset thr 20\nset nbuf [expr {int(ceil(-$slack / double($per_buf)))}]\n',
+  answer:'set need [expr {$thr * $nbuf}]\nputs $need',
+  hint:'Use square brackets around expr and braces around the formula. This exercise assumes a positive hold gain and omits the four-buffer limit.'
+ },
+ {
+  title:'Choose the later pin on a tie',
+  prompt:'Use <code>lindex</code> twice to print the name of the first ranked pin. Try changing U2/A’s slack from 65 to 66 and run again.',
+  starter:'set cands {{U2/A 65 2} {U3/A 65 3}}\nset ranked [lsort -real -decreasing -index 1 [lsort -integer -decreasing -index 2 $cands]]\n',
+  answer:'set best [lindex $ranked 0]\nputs [lindex $best 0]',
+  hint:'Position 0 of ranked is the whole winning record. Position 0 of that record is the pin name.'
+ },
+ {
+  title:'Decide whether to retry',
+  prompt:'Write an <code>if</code> that prints <code>retry</code> if either check fails, or <code>keep</code> otherwise. Change <code>wns</code> to −10.5 and test the boundary.',
+  starter:'set chk 9\nset guard 0\nset wns0 -10\nset tol 0.5\nset wns -10.6\n',
+  answer:'if {$chk < $guard || $wns < $wns0 - $tol} {\n    puts retry\n} else {\n    puts keep\n}',
+  hint:'Use || to mean either comparison can trigger a retry. The strict < comparison allows equality.'
+ }
+];
+const helperText=src.slice(1,8).join('\n');
+const drafts=new Map(),runs=new Map(),undoCode=new Map();
+const draftKey=n=>'timing-lab:practice:v1:'+location.pathname+':'+n;
+let activeWorker=null;
+function stopRun(){if(activeWorker){activeWorker();activeWorker=null}}
+function practice(){
+ const task=tasks[lesson-1];
+ return '<section id="practice"><div class="row"><h2>Try it yourself</h2><a class="muted" href="#lesson-'+lesson+'" id="readAgain">Back to lesson ↑</a></div>'+
+ '<div class="cell lab"><div class="cellhead"><b>Practice ['+lesson+']</b><span>Editable Tcl</span></div>'+
+ '<div class="task"><strong>'+esc(task.title)+'</strong><p>'+task.prompt+'</p></div>'+
+ '<div class="editor"><pre id="gutter" aria-hidden="true"></pre><textarea id="scratch" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Editable Tcl practice code" wrap="off" maxlength="16000" rows="'+Math.max(5,task.starter.split('\n').length+3)+'"></textarea></div>'+
+ '<div class="runbar"><div class="tools"><button id="execute" class="primary">▶ Run code</button><span class="shortcut">Shift + Enter</span></div><div class="tools"><button id="restore" hidden>Undo reset</button><button id="restart">Reset code</button><button id="download">Save .tcl</button></div></div>'+
+ '<div id="results" class="out" role="status" aria-live="polite"></div></div>'+
+ '<div class="row"><small id="draftStatus"></small><span class="muted">Each run starts fresh.</span></div>'+
+ why('Hint','<p>'+esc(task.hint)+'</p>')+
+ why('Show a worked example','<pre class="solution">'+esc(task.starter+task.answer)+'</pre><button id="copyAnswer">Use example in editor</button>')+
+ why('Available commands','<p>This offline cell supports a beginner subset of Tcl. Try <code>set</code>, <code>puts</code>, <code>expr</code>, <code>if</code>, <code>foreach</code>, <code>for</code>, <code>while</code>, <code>incr</code>, <code>proc</code>, <code>return</code>, lists, basic dictionaries and simple regular expressions. Complex Tcl syntax and some options differ from tclsh.</p><p>The example procedure <code>pin_slack</code> and the timing lookups are ready to use. They use simulated pins. U3/A follows the rise and fall inputs in lessons 1 and 4. Other practice values come from your code. There is no file access, shell execution or live EDA connection.</p><p>Save .tcl downloads the editor text only. The timing helpers and simulated pins are provided by this page.</p>')+'</section>'
+}
+function setupPractice(){
+ const n=lesson,task=tasks[n-1],editor=$('scratch'),results=$('results'),go=$('execute');
+ let persisted=false;
+ const label=()=>{$('draftStatus').textContent=persisted?'Draft saved in this browser':'Draft kept in this open notebook'};
+ function save(){
+   drafts.set(n,editor.value);
+   try{localStorage.setItem(draftKey(n),editor.value);persisted=true}catch(e){persisted=false}
+   label()
+ }
+ if(!drafts.has(n)){
+   let saved=null;try{saved=localStorage.getItem(draftKey(n));persisted=saved!==null}catch(e){}
+   drafts.set(n,saved===null?task.starter:saved)
+ }
+ editor.value=drafts.get(n);
+ function gutter(){
+   $('gutter').textContent=editor.value.split('\n').map((_,i)=>i+1).join('\n');
+   $('gutter').scrollTop=editor.scrollTop
+ }
+ function display(){
+   const last=runs.get(n);
+   if(!last){results.innerHTML='<span class="muted">Run your code to see its output here.</span>';return}
+   const {printed='',value='',error,line,vars=[]}=last.data;
+   const stale=last.code!==editor.value||last.rise!==ex.rise||last.fall!==ex.fall;
+   let html='<div class="kind'+(error?' warning':'')+'">'+(stale?'Previous run · run again to update':error?'Check your code':'Output')+'</div>';
+   if(printed)html+='<pre class="printed">'+esc(printed.replace(/\n$/,''))+'</pre>';
+   if(error){
+     html+='<p class="warning">'+(line?'<strong>Line '+line+'</strong> · ':'')+esc(error)+'</p>'
+   }else{
+     if(value!=='')html+='<pre class="printed">'+(printed?'Result → ':'')+esc(value)+'</pre>';
+     if(!printed&&value==='')html+='<span class="muted">Finished. Use puts to print a value.</span>';
+   }
+   if(vars.length)html+=why('Variables after this run','<dl>'+vars.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd class="mono">'+esc(v||'""')+'</dd></div>').join('')+'</dl>');
+   results.innerHTML=html
+ }
+ function edit(){
+   if(activeWorker){stopRun();go.disabled=false}
+   save();gutter();display()
+ }
+ function replaceCode(text){
+   undoCode.set(n,editor.value);editor.value=text;edit();editor.focus();editor.setSelectionRange(text.length,text.length);$('restore').hidden=false;$('restore').textContent='Undo change'
+ }
+ function execute(){
+   stopRun();
+   const code=editor.value,{rise,fall}=ex;
+   let worker,url,timer;
+   function finish(data){
+     stopRun();go.disabled=false;
+     runs.set(n,{data,code,rise,fall});display()
+   }
+   if(!code.trim()){finish({error:'Type a command such as puts 42 first.'});return}
+   go.disabled=true;results.textContent='Running…';
+   activeWorker=()=>{clearTimeout(timer);if(worker)worker.terminate();if(url)URL.revokeObjectURL(url)};
+   try{
+     url=URL.createObjectURL(new Blob(['('+practiceWorker.toString()+')()'],{type:'text/javascript'}));
+     worker=new Worker(url);
+     worker.onmessage=e=>finish(e.data);
+     worker.onerror=e=>{e.preventDefault();finish({error:'The practice worker could not run. Check whether this browser allows local workers.'})};
+     timer=setTimeout(()=>finish({error:'This run took too long. Check for an endless loop or shorten your example.'}),2200);
+     worker.postMessage({code,helpers:helperText,pins:[['U1/A',[25,55]],['U2/A',[65,70]],['U3/A',[rise,fall]],['END/D',[100,120]]]})
+   }catch(e){finish({error:'This browser blocked local practice. Open the HTML directly in Firefox and try again.'})}
+ }
+ $('tryCode').onclick=()=>{editor.focus({preventScroll:true});$('practice').scrollIntoView({block:'start'})};
+ $('readAgain').onclick=e=>{e.preventDefault();window.scrollTo(0,0)};
+ go.onclick=execute;
+ $('restart').onclick=()=>replaceCode(task.starter);
+ $('copyAnswer').onclick=()=>replaceCode(task.starter+task.answer);
+ $('restore').hidden=!undoCode.has(n);
+ $('restore').textContent='Undo change';
+ $('restore').onclick=()=>{editor.value=undoCode.get(n);undoCode.delete(n);edit();$('restore').hidden=true;editor.focus()};
+ $('download').onclick=()=>{
+   const a=document.createElement('a');a.download='timing_lesson_'+n+'.tcl';
+   a.href=URL.createObjectURL(new Blob([editor.value+'\n'],{type:'text/plain'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+ };
+ editor.onscroll=()=>{$('gutter').scrollTop=editor.scrollTop};
+ editor.oninput=edit;
+ editor.onkeydown=e=>{
+   if(e.key==='Enter'&&(e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefault();execute()}
+   else if(e.key==='Enter'&&!e.isComposing){
+     const line=editor.value.slice(0,editor.selectionStart).split('\n').pop();
+     const indent=line.match(/^\s*/)[0]+(line.trimEnd().endsWith('{')?'    ':'');
+     if(indent){e.preventDefault();editor.setRangeText('\n'+indent,editor.selectionStart,editor.selectionEnd,'end');edit()}
+   }
+ };
+ editor.setSelectionRange(editor.value.length,editor.value.length);
+ save();gutter();display();
+ return display
+}
+let refreshPractice=null;
+
+
+function render(){
+ stopRun();refreshPractice=null;
+ lesson=Number((location.hash.match(/^#lesson-([1-5])$/)||[0,1])[1]);serial=0;
+ $('nav').innerHTML='<h2>Notebook</h2>'+titles.map((label,i)=>'<a '+(lesson===i+1?'class="on" aria-current="page"':'')+' href="'+chapter(i+1)+'"><span>0'+(i+1)+'</span>'+label+'</a>').join('')+'<hr><p>All examples use simulated timing data. Code runs locally in your browser. Use only sample data in the practice editor.</p>';
+ $('book').innerHTML=[first,second,third,fourth,fifth][lesson-1]()+practice()+
+ '<div class="pager">'+(lesson>1?'<a href="'+chapter(lesson-1)+'">← '+titles[lesson-2]+'</a>':'<span></span>')+'<a class="next" href="'+chapter(lesson===5?1:lesson+1)+'">'+(lesson===5?'Start over':titles[lesson])+' →</a></div><footer>Practice uses a limited Tcl interpreter and simulated data. Drafts are stored in your browser. Sharing a lesson link does not share your draft.</footer>';
+ document.title=titles[lesson-1]+' · Tcl Timing Lab';
+ $('share').textContent='Copy lesson link';
+ $('share').onclick=async()=>{
+   const url=location.href.split(/[?#]/)[0]+chapter(lesson);
+   try{await navigator.clipboard.writeText(url);$('share').textContent='Link copied'}catch(e){window.prompt('Copy the link to this lesson',url)}
+ };
+ {
+   document.querySelectorAll('.controls input').forEach(input=>input.oninput=()=>{
+     if(input.checkValidity()&&Number.isFinite(input.valueAsNumber)){ex[input.id]=input.valueAsNumber;update()}
+     else { input.reportValidity();return }
+   });
+   document.querySelectorAll('.controls input').forEach(input=>input.onchange=()=>{if(!input.checkValidity())input.value=ex[input.id]});
+   document.querySelectorAll('[data-reset]').forEach(button=>button.onclick=()=>{
+     for(const k of button.dataset.reset.split(',')){$(k).value=ex[k]=initial[k]}
+     update()
+   });
+   if(lesson===1){
+     $('forward').onclick=()=>{step=(step+1)%7;update()};
+     $('backstep').onclick=()=>{step=Math.max(0,step-1);update()}
+   }
+   refreshPractice=setupPractice();update()
+ }
+ window.scrollTo(0,0);
+ const current=$('nav').querySelector('.on');if(current&&$('nav').scrollWidth>$('nav').clientWidth)$('nav').scrollLeft=Math.max(0,current.offsetLeft-20)
+}
+window.addEventListener('hashchange',render);
+render();
+</script>
+</body></html>
