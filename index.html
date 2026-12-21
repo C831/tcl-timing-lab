@@ -3,9 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tcl Timing Lab | Interactive lessons for beginners</title>
-<meta name="description" content="Learn Tcl through five interactive chip timing lessons. Try pin lookups, buffer estimates and setup checks in your browser using simulated data.">
-<meta name="referrer" content="no-referrer">
+<title>Tcl Timing Lab · Timing notebook</title>
 <style>
 :root{--ink:#1c293d;--soft:#526277;--line:#dfe5ec;--blue:#244ec6;--light:#eef3ff;--teal:#087366;--paper:#f6f8fb;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font:16px/1.58 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -43,51 +41,132 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;b
 @media(max-width:910px){.layout{gap:22px;grid-template-columns:190px minmax(0,1fr)}.bar,.layout{padding-left:19px;padding-right:19px}aside{padding-right:12px}}
 @media(max-width:740px){.layout{display:block}aside{padding:12px 0;min-height:auto;border:none;border-bottom:1px solid var(--line)}nav h2,nav hr,nav p,.brand span{display:none}aside nav{display:flex;gap:4px;overflow-x:auto;white-space:nowrap}nav a{margin:0;font-size:13px;padding:8px;gap:6px}main{padding-top:20px}.source{font-size:13px}.ln{flex-basis:32px;margin-right:9px}.bar{min-height:56px}.controls{gap:10px}.controls button{margin-left:0}.stepbar{gap:6px}dl div{display:block}form label{font-size:13px}}
 @media print{aside,header,.pager,button,form{display:none}.layout{display:block}.cell{break-inside:avoid}}
-#tryCode{color:var(--blue);border-color:#b6c8fd;background:var(--light);font-weight:600}
-#tryCode:hover{background:#dfe9ff}.lab{background:white;border-color:#b4c6e7}.lab .cellhead{background:#edf3ff}.task{padding:15px 18px}.task p{margin-top:3px;font-size:15px}
-#practice{scroll-margin-top:12px;border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
-#practice h2{margin:0}#practice small,.shortcut{font-size:13px;color:var(--soft)}
-.editor{position:relative;display:flex;background:#f8faff;border-block:1px solid var(--line);box-shadow:inset 3px 0 #8aa9e4}
-.editor:focus-within{box-shadow:inset 3px 0 var(--blue);background:#f5f8ff}
-#gutter,#scratch{font:15px/1.65 var(--mono);padding:13px 0;margin:0;border:none;background:transparent;tab-size:4;white-space:pre}
-#gutter{position:absolute;inset:0 auto 0 0;width:48px;overflow:hidden;text-align:right;color:#7889a5;pointer-events:none;user-select:none}
-#scratch{display:block;width:100%;padding-left:15px;padding-right:15px;margin-left:52px;min-width:0;min-height:110px;resize:vertical;color:#152f55;caret-color:var(--blue);outline:none}
-.runbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:10px 15px}
-.runbar button{font-size:13px}#results{max-height:380px;overflow:auto}#results details{margin:9px 0 0}
-.printed,.solution{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--teal);font-size:15px}
-.solution{margin:12px 0;background:var(--paper);padding:13px;border-radius:6px}
-@media(max-width:600px){#gutter{width:29px}#scratch{margin-left:30px;padding-left:10px}.shortcut{font-size:12px}}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:#f6f8fc}
+header{background:white}
+.bar{max-width:none;min-height:60px;padding:11px 24px;gap:10px}
+.brand{white-space:nowrap}
+#workspace{display:grid;grid-template-columns:minmax(0,var(--read,54%)) 13px minmax(0,1fr);flex:1;min-height:0;margin:14px 16px 16px}
+.pane{min-width:0;min-height:0;display:flex;flex-direction:column;background:white;border:1px solid #d6deeb;border-radius:10px;overflow:hidden}
+.topline{display:flex;flex-wrap:wrap;align-items:center;min-height:56px;gap:9px;background:#fbfcfe;padding:9px 15px;border-bottom:1px solid var(--line)}
+.topline strong{font-size:14px;line-height:1.3}
+.topline select{flex:1;min-width:100px;max-width:100%;padding:6px 8px}
+.topline button{font-size:13px;padding:6px 11px}
+.topline button.short{font-size:18px;padding:0 9px;min-height:33px}
+#book{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;max-width:none;padding:24px clamp(15px,2.2vw,38px) 40px;scrollbar-gutter:stable}
+#book h1{font-size:clamp(24px,2.15vw,32px);letter-spacing:-.85px}
+#book .refTitle{font-size:clamp(19px,1.7vw,26px)}
+#book .source{font-size:14px;line-height:1.6}
+.source div>span{white-space:pre-wrap;overflow-wrap:anywhere}
+#book .ln{margin-right:12px;flex-basis:36px}
+#book .cellhead{gap:6px;flex-wrap:wrap}
+#book .cellhead b{font:600 13px/1.5 system-ui;color:#334863}
+#book .out p{font-size:15px}
+#book .line-info{padding:13px 16px;background:#f4f8ff;border-top:1px solid #d8e2f3;font-size:15px}
+#book .line-info details{margin:8px 0 0}
+#book .cell{scroll-margin:12px}
+#book .cellhead a{color:#3f5783}
+#book .cell .source .focus{background:#dfeaff}
+#sourcefile{color:var(--soft);font-size:13px}
+#splitter{cursor:col-resize;display:grid;place-items:center;touch-action:none}
+#splitter:before{content:"";display:block;background:#b9c5d6;border-radius:4px;width:4px;height:45px}
+#splitter:hover:before,#splitter:focus-visible:before{background:var(--blue)}
+#splitter:focus-visible{outline:none}
+#writePanel .topline{justify-content:space-between}
+#writePanel .tools{gap:6px}
+#editorBox{position:relative;min-height:0;flex:1;background:#fff;overflow:hidden}
+#pad,#numbers{font:15px/1.7 var(--mono);tab-size:4;white-space:pre;resize:none;margin:0;border:none;padding:18px 0}
+#numbers{position:absolute;top:0;bottom:0;left:0;width:50px;background:#f6f8fc;text-align:right;padding-right:12px;border-right:1px solid var(--line);color:#7889a3;overflow:hidden;user-select:none}
+#pad{position:absolute;inset:0 0 0 50px;height:100%;width:calc(100% - 50px);padding-left:15px;padding-right:15px;color:#1a304e;outline:none;caret-color:var(--blue);background:transparent;overflow:auto;overscroll-behavior:contain}
+#pad:focus{box-shadow:inset 2px 0 var(--blue)}
+#pad::placeholder{color:#78879c}
+#padstatus{border-top:1px solid var(--line);padding:9px 15px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#fafcfe;color:var(--soft);font-size:12px}
+#caret{font:12px var(--mono)}
+#saveState{color:#146859}
+#editorLabel{display:flex;align-items:center;gap:8px}
+#editorLabel span{font:600 13px var(--mono);color:#164abe;background:#e9f1ff;border-radius:5px;padding:5px 7px}
+#pad:focus-visible{outline:0}
+#copyLink,#share{font-size:13px}
+#shareText{font-size:12px}
+#kicker{color:#49638d;font-size:13px}
+#workspace.readonly{grid-template-columns:minmax(0,1fr);max-width:960px;width:calc(100% - 32px);align-self:center}
+#workspace.readonly #writePanel,#workspace.readonly #splitter{display:none}
+#book #refnav{margin:10px 0}
+#oldDraft[hidden]{display:none}
+@media(max-width:1080px){.brand span,#sourcefile,#shareText{display:none}.topline{gap:6px;padding:8px 10px}.bar{padding:9px 15px}.topline strong{font-size:13px}#workspace{margin:9px}}
+@media(max-width:780px){
+#workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--stack,55%)) 12px minmax(0,1fr);margin:6px}
+#workspace.readonly{grid-template-rows:1fr;width:calc(100% - 12px)}
+#splitter{cursor:row-resize}#splitter:before{width:40px;height:4px}
+#book{padding:14px 14px 30px}.topline{min-height:44px;padding:6px 9px}
+.bar{padding:6px 10px;min-height:44px}.brand{font-size:15px;gap:6px}.brand svg{width:21px}
+#share,#jump label{display:none}#padstatus{padding:5px 9px}
+#num{width:60px}#jump{gap:4px}.bar button,#jump input{padding:4px 7px;font-size:12px}
+#editorLabel span{display:none}#writePanel button{padding:5px 8px}
+#pad,#numbers{font-size:14px;padding-top:10px}
+#numbers{width:35px;padding-right:6px}#pad{left:35px;width:calc(100% - 35px);padding-left:9px}
+}
+@media(max-width:410px){.brand svg,.topline strong#reading{display:none}#padstatus{font-size:11px}.topline select{font-size:13px}}
+@media print{html,body,#book{height:auto;overflow:visible}#workspace{display:block}#splitter,#writePanel,.topline{display:none}}
 
+.indexLink{font-weight:600;font-size:13px;white-space:nowrap}
+#book .catalog{margin:16px 0}
+.catalog a{display:grid;grid-template-columns:minmax(40%,12em) 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
+.catalog code{overflow-wrap:anywhere}.catalog span{color:#41546b}
+#book .eyebrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#book .eyebrow a{font-size:13px;letter-spacing:0;text-transform:none;font-weight:550}
+#book .muted{overflow-wrap:anywhere}
+#book .sample{color:#53667e;font-size:13px;margin-top:9px}
+#book .cell .line-info{overflow-wrap:anywhere}
+#book .row{font-size:14px}
+#jump{margin-left:auto}.bar{gap:18px}
+@media(max-width:780px){.bar{gap:6px}.bar .brand{font-size:14px}.topline select{width:100px}.bar .brand svg{display:none}}
+@media(max-width:480px){.catalog a{display:block}.catalog span{display:block}}
 </style>
 </head>
 <body>
 <header><div class="bar">
-<div class="brand"><svg viewBox="0 0 30 32" aria-hidden="true"><rect x="4" y="2" width="24" height="28" rx="4" fill="#254fc3"/><path d="M11 3v26M1 9h6M1 16h6M1 23h6M16 11h7M16 16h5" fill="none" stroke="#d9e5ff" stroke-width="2" stroke-linecap="round"/></svg>Tcl Timing Lab <span>Interactive lessons</span></div>
-<button id="share">Copy lesson link</button>
+<div class="brand"><svg viewBox="0 0 30 32" aria-hidden="true"><rect x="4" y="2" width="24" height="28" rx="4" fill="#254fc3"/><path d="M11 3v26M1 9h6M1 16h6M1 23h6M16 11h7M16 16h5" fill="none" stroke="#d9e5ff" stroke-width="2" stroke-linecap="round"/></svg>Tcl Timing Lab <span>Timing notebook</span></div>
+<form id="jump"><label for="num">Go to line</label><input type="number" id="num" min="1" max="329" required aria-label="Source line" placeholder="207"><button>Go</button></form>
+<div class="tools"><button id="share">Copy reading link</button><button id="togglePad" aria-expanded="true" aria-controls="writePanel">Hide editor</button></div>
 </div></header>
-<div class="layout"><aside><nav id="nav" aria-label="Notebook sections"></nav></aside><main id="book"></main></div>
-<noscript>Enable JavaScript to view the local examples and Tcl source.</noscript>
+<div id="workspace">
+<section id="readPanel" class="pane" aria-label="Reading pane">
+<div class="topline"><strong id="reading">Read</strong><select aria-label="Lesson or procedure" id="pick"></select><button class="short" title="Previous section" aria-label="Previous section" id="prev">‹</button><button class="short" title="Next section" aria-label="Next section" id="next">›</button></div>
+<main id="book" tabindex="0"></main>
+</section>
+<div id="splitter" role="separator" tabindex="0" aria-label="Resize reading and writing panes" aria-valuemin="30" aria-valuemax="70" aria-valuenow="54" aria-orientation="vertical" title="Drag to resize. Double-click to reset."></div>
+<section id="writePanel" class="pane" aria-label="Writing pane">
+<div class="topline"><strong id="editorLabel"><span>Tcl</span> Your code</strong><div class="tools"><select id="oldDraft" hidden aria-label="Download a previous lesson draft"></select><button id="copyCode">Copy</button><button id="download" class="primary">Save .tcl</button></div></div>
+<div id="editorBox"><pre aria-hidden="true" id="numbers">1</pre><textarea aria-label="Type along with the reading pane" id="pad" wrap="off" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" placeholder="Type along here…"></textarea></div>
+<div id="padstatus"><span id="saveState">Draft stays in this browser</span><span id="caret">Ln 1, Col 1</span></div>
+</section>
+</div>
+<noscript>Enable JavaScript to view the reading pane and save drafts locally.</noscript>
 <script>
 'use strict';
-const src=["", "proc pin_slack {pin} {", "    set match [get_pins $pin]", "    if {![sizeof_collection $match]} {return \"\"}", "    set rising [get_attribute $match max_rise_slack]", "    set falling [get_attribute $match max_fall_slack]", "    return [expr {min($rising, $falling)}]", "}", "set pn U3/A", "set s [pin_slack $pn]", "set row {U3/A (BUF)}", "regexp {(\\S+) \\((\\w+)\\)} $row full pin kind", "set pair [list $pin $kind]", "set path [dict create status VIOLATED slack -35]", "set hold [dict get $path slack]", "set count 1", "if {$gain > 0} {", "    set estimate [expr {ceil(abs($hold) / double($gain))}]", "    set count [expr {min(4, max(1, int($estimate)))}]", "}", "set required [expr {$count * $margin}]", "set options {}", "foreach name {U1/A U2/A U3/A} {", "    set spare [pin_slack $name]", "    if {$spare >= $required} {", "        lappend options [list $name $spare]", "    }", "}", "set ordered [lsort -real -decreasing -index 1 [lreverse $options]]", "set winner [lindex $ordered 0]", "set startWns -10", "set tolerance 0.5", "set floor [expr {$startWns - $tolerance}]", "if {$lowest < 0 || $currentWns < $floor} {", "    puts retry", "} else {", "    puts keep", "}"], defs={pin_slack:1};
+const src=["","proc _hdf_open {path} {","    if {[string match {*.gz} $path]} {","        set fp [open $path rb]","        zlib push gunzip $fp","        fconfigure $fp -translation auto","    } else {","        set fp [open $path r]","    }","    return $fp","}","","proc _hdf_opt {name key def} {","    upvar 1 $name o","    if {[info exists o($key)]} { return $o($key) }","    return $def","}","","proc _hdf_num {v} {","    if {$v eq \"\" || [string match -nocase \"*inf*\" $v]} { return 1e9 }","    if {[string is double -strict $v]} { return $v }","    return 1e9","}","","proc _hdf_parse {file} {","    set fp [_hdf_open $file]","    set paths {}","    set in 0","    while {[gets $fp line] >= 0} {","        if {[regexp {^\\s*Startpoint:\\s+(\\S+)} $line -> sp]} {","            set in 1","            set start $sp","            set group \"\"","            set endhdr \"\"","            set pins {}","            set arrived 0","            continue","        }","        if {!$in} { continue }","        if {[regexp {^\\s*Endpoint:\\s+(\\S+)} $line -> e]} { set endhdr $e ; continue }","        if {[regexp {^\\s*Path Group:\\s+(\\S+)} $line -> g]} { set group $g ; continue }","        if {[regexp {^\\s*slack\\s*\\(([^)]*)\\)\\s*(\\S*)} $line -> st sv]} {","            set pins [lrange $pins 1 end]","            lappend paths [dict create start $start endhdr $endhdr group $group status $st slack $sv pins $pins]","            set in 0","            continue","        }","        if {$arrived} { continue }","        if {[regexp {data arrival time} $line]} { set arrived 1 ; continue }","        if {[regexp {^\\s*(\\S+)\\s+\\(([^)]+)\\)} $line -> pin ref]} {","            if {$ref eq \"net\"} { continue }","            lappend pins [list $pin $ref]","        }","    }","    close $fp","    return $paths","}","","proc _hdf_setup_slack {pin} {","    set p [get_pins -quiet $pin]","    if {[sizeof_collection $p] == 0} { return \"\" }","    set r [_hdf_num [get_attribute -quiet $p max_rise_slack]]","    set f [_hdf_num [get_attribute -quiet $p max_fall_slack]]","    return [expr {min($r, $f)}]","}","","proc _hdf_is_candidate {pin} {","    set p [get_pins -quiet $pin]","    if {[sizeof_collection $p] == 0} { return 0 }","    if {[get_attribute -quiet $p direction] ne \"in\"} { return 0 }","    if {[string is true -strict [get_attribute -quiet $p is_clock_pin]]} { return 0 }","    return 1","}","","proc _hdf_wns {} {","    if {[catch {get_timing_paths -delay_type max -max_paths 1} p]} { return 1e9 }","    if {[sizeof_collection $p] == 0} { return 1e9 }","    return [_hdf_num [get_attribute -quiet $p slack]]","}","","proc _hdf_cells_min_slack {cells} {","    set m 1e9","    foreach_in_collection c $cells {","        foreach_in_collection p [get_pins -quiet -of_objects $c] {","            set s [_hdf_setup_slack [get_object_name $p]]","            if {$s ne \"\" && $s < $m} { set m $s }","        }","    }","    return $m","}","","proc _hdf_remove {cells} {","    if {[sizeof_collection $cells] == 0} { return }","    catch {remove_buffer $cells}","}","","proc _hdf_insert {pin lib nbuf prefix} {","    set cells \"\"","    set names {}","    for {set i 1} {$i <= $nbuf} {incr i} {","        set nm \"${prefix}_$i\"","        if {[catch {insert_buffer [get_pins $pin] $lib -new_net_names $nm -new_cell_names $nm} res] || $res eq \"0\"} {","            _hdf_remove $cells","            return [list 0 \"\" {} \"insert_buffer: $res\"]","        }","        set c [get_cells -quiet -hierarchical $nm]","        if {[sizeof_collection $c] == 0} { catch {set c [get_cells -quiet $res]} }","        if {[sizeof_collection $c] == 0} {","            _hdf_remove $cells","            return [list 0 \"\" {} \"inserted cell $nm not found\"]","        }","        append_to_collection cells $c","        lappend names $nm","    }","    return [list 1 $cells $names \"\"]","}","","proc _hdf_csv {fh slack status ep sp group pin pslack nbuf note} {","    regsub -all {,} $note {;} note","    puts $fh [join [list $slack $status $ep $sp $group $pin $pslack $nbuf $note] ,]","}","","proc hold_div_fix {args} {","    parse_proc_arguments -args $args o","    set rpt       $o(report)","    set thr       [_hdf_opt o -min_setup_margin 20.0]","    set lib       [_hdf_opt o -buffer EXAMPLE_BUF]","    set per_buf   [_hdf_opt o -hold_per_buf 0.0]","    set max_buf   [_hdf_opt o -max_buf 4]","    set guard     [_hdf_opt o -setup_guard 0.0]","    set tol       [_hdf_opt o -wns_tol 0.5]","    set max_tries [_hdf_opt o -max_tries 3]","    set max_paths [_hdf_opt o -max_paths 0]","    set dry       [info exists o(-dry_run)]","    set tag       [clock format [clock seconds] -format %m%d_%H%M%S]","    set out_dir   [_hdf_opt o -out_dir [file dirname [file normalize $rpt]]]","","    if {![file readable $rpt]} {","        echo \"ERROR: hold_div_fix: cannot read $rpt\"","        return 0","    }","    file mkdir $out_dir","","    set viol {}","    set n_parsed 0","    foreach p [_hdf_parse $rpt] {","        incr n_parsed","        set s [dict get $p slack]","        if {[string match VIOLATED* [dict get $p status]] && [string is double -strict $s]} {","            lappend viol [list $s $p]","        }","    }","    set viol [lsort -real -index 0 $viol]","    echo \"INFO: hold_div_fix: parsed $n_parsed path(s), [llength $viol] violating, setup margin/buffer = $thr ps, buffer = $lib[expr {$dry ? \", DRY RUN\" : \"\"}]\"","","    set eco_file \"$out_dir/fix_hold_divergent_point_${tag}.eco\"","    set rev_file \"$out_dir/fix_hold_divergent_point_${tag}.revert.tcl\"","    set csv_file \"$out_dir/hold_div_fix_${tag}.csv\"","    set eco_fh [open $eco_file w]","    set csv_fh [open $csv_file w]","    puts $csv_fh \"hold_slack,status,endpoint,startpoint,group,fix_pin,pin_setup_slack,nbuf,note\"","","    set wns0 [expr {$dry ? 1e9 : [_hdf_wns]}]","    if {!$dry} { echo \"INFO: hold_div_fix: baseline setup WNS = $wns0\" }","","    array set done {}","    set revert {}","    set idx 0","    set n_done 0","    foreach k {fixed planned covered no_margin failed reverted} { set cnt($k) 0 }","","    foreach item $viol {","        if {$max_paths > 0 && $n_done >= $max_paths} { break }","        incr n_done","        lassign $item slack p","        set pins  [dict get $p pins]","        set sp    [dict get $p start]","        set group [dict get $p group]","        set ep    [lindex [lindex $pins end] 0]","","        set hit \"\"","        foreach x $pins {","            if {[info exists done([lindex $x 0])]} { set hit [lindex $x 0] ; break }","        }","        if {$hit ne \"\"} {","            incr cnt(covered)","            _hdf_csv $csv_fh $slack covered $ep $sp $group $hit \"\" $done($hit) \"path already passes through buffered pin\"","            continue","        }","","        set nbuf 1","        if {$per_buf > 0} {","            set nbuf [expr {int(ceil(-$slack / double($per_buf)))}]","            if {$nbuf < 1} { set nbuf 1 }","            if {$nbuf > $max_buf} { set nbuf $max_buf }","        }","        set need [expr {$thr * $nbuf}]","","        set cands {}","        set n_inner 0","        set pos 0","        foreach x [lrange $pins 0 end-1] {","            lassign $x pn ref","            incr pos","            if {$ref in {in out inout}} { continue }","            if {![_hdf_is_candidate $pn]} { continue }","            incr n_inner","            set s [_hdf_setup_slack $pn]","            if {$s eq \"\" || $s < $need} { continue }","            lappend cands [list $pn $s $pos]","        }","        if {$n_inner == 0 && $ep ne \"\" && [_hdf_is_candidate $ep]} {","            set s [_hdf_setup_slack $ep]","            if {$s ne \"\" && $s >= $need} { lappend cands [list $ep $s 0] }","        }","        set cands [lsort -real -decreasing -index 1 [lsort -integer -decreasing -index 2 $cands]]","","        if {[llength $cands] == 0} {","            incr cnt(no_margin)","            _hdf_csv $csv_fh $slack no_margin $ep $sp $group \"\" \"\" $nbuf \"no pin with setup slack >= $need\"","            continue","        }","","        set ok 0","        set note \"\"","        set tries 0","        foreach c $cands {","            if {$tries >= $max_tries} { break }","            incr tries","            lassign $c pn s","            incr idx","            set prefix \"FIX_HOLD_DP_${tag}_$idx\"","","            if {$dry} {","                for {set i 1} {$i <= $nbuf} {incr i} {","                    puts $eco_fh \"insert_buffer \\[get_pins {$pn}\\] $lib -new_net_names {${prefix}_$i} -new_cell_names {${prefix}_$i}\"","                    lappend revert \"remove_buffer \\[get_cells -hierarchical {${prefix}_$i}\\]\"","                }","                set done($pn) $nbuf","                incr cnt(planned)","                _hdf_csv $csv_fh $slack planned $ep $sp $group $pn $s $nbuf \"\"","                set ok 1","                break","            }","","            lassign [_hdf_insert $pn $lib $nbuf $prefix] good cells names err","            if {!$good} { set note \"$pn: $err\" ; continue }","            if {[catch {update_timing} e]} {","                _hdf_remove $cells","                catch {update_timing}","                set note \"$pn: update_timing: $e\"","                continue","            }","            set chk [_hdf_cells_min_slack $cells]","            set wns [_hdf_wns]","            if {$chk < $guard || $wns < $wns0 - $tol} {","                _hdf_remove $cells","                catch {update_timing}","                incr cnt(reverted)","                set note \"$pn reverted: buffer setup slack $chk, WNS $wns\"","                continue","            }","            foreach nm $names {","                puts $eco_fh \"insert_buffer \\[get_pins {$pn}\\] $lib -new_net_names {$nm} -new_cell_names {$nm}\"","                lappend revert \"remove_buffer \\[get_cells -hierarchical {$nm}\\]\"","            }","            flush $eco_fh","            set done($pn) $nbuf","            incr cnt(fixed)","            _hdf_csv $csv_fh $slack fixed $ep $sp $group $pn $chk $nbuf \"WNS $wns\"","            set ok 1","            break","        }","        if {!$ok} {","            incr cnt(failed)","            _hdf_csv $csv_fh $slack failed $ep $sp $group \"\" \"\" $nbuf $note","        }","    }","","    close $eco_fh","    close $csv_fh","    set rev_fh [open $rev_file w]","    foreach l [lreverse $revert] { puts $rev_fh $l }","    close $rev_fh","","    echo \"\"","    echo \"INFO: hold_div_fix: ====================== Summary ======================\"","    echo \"INFO: hold_div_fix:   Report            : $rpt\"","    echo \"INFO: hold_div_fix:   Violating paths   : [llength $viol] (processed $n_done)\"","    if {$dry} {","        echo \"INFO: hold_div_fix:   Planned fixes     : $cnt(planned)\"","    } else {","        echo \"INFO: hold_div_fix:   Fixed (verified)  : $cnt(fixed)\"","        echo \"INFO: hold_div_fix:   Reverted attempts : $cnt(reverted)\"","        echo \"INFO: hold_div_fix:   Setup WNS         : $wns0 -> [_hdf_wns]\"","    }","    echo \"INFO: hold_div_fix:   Already covered   : $cnt(covered)\"","    echo \"INFO: hold_div_fix:   No setup margin   : $cnt(no_margin)\"","    echo \"INFO: hold_div_fix:   Failed            : $cnt(failed)\"","    echo \"INFO: hold_div_fix:   Buffers           : [llength $revert]\"","    echo \"INFO: hold_div_fix:   ECO file          : $eco_file\"","    echo \"INFO: hold_div_fix:   Revert file       : $rev_file\"","    echo \"INFO: hold_div_fix:   Decisions CSV     : $csv_file\"","    echo \"INFO: hold_div_fix: ====================================================\"","    return [expr {$dry ? $cnt(planned) : $cnt(fixed)}]","}","","define_proc_attributes hold_div_fix \\","    -info \"Fix hold violations by buffering the max-setup-margin pin of each path, verified in a setup session\" \\","    -define_args {","        {report            \"hold (min) report_timing file, .rpt or .rpt.gz\"            report   string  required}","        {-min_setup_margin \"setup slack required per buffer, ps (default 20)\"          value    float   optional}","        {-buffer           \"buffer lib cell (default EXAMPLE_BUF)\"  lib_cell string  optional}","        {-hold_per_buf     \"hold gain per buffer, ps; 0 = one buffer per path (default 0)\" value float optional}","        {-max_buf          \"max buffers per path (default 4)\"                          value    int     optional}","        {-setup_guard      \"min setup slack on inserted buffer pins, ps (default 0)\"   value    float   optional}","        {-wns_tol          \"max allowed setup WNS degradation, ps (default 0.5)\"       value    float   optional}","        {-max_tries        \"candidate pins to try per path (default 3)\"                value    int     optional}","        {-max_paths        \"process only the N worst paths, 0 = all (default 0)\"       value    int     optional}","        {-out_dir          \"output directory (default: report directory)\"             dir      string  optional}","        {-dry_run          \"choose pins and write ECO without inserting\"               \"\"       boolean optional}","    }","","proc tracer_stp {rpt {margin_threshold 20} {eco_buffer_cell EXAMPLE_BUF}} {","    return [hold_div_fix $rpt -min_setup_margin $margin_threshold -buffer $eco_buffer_cell]","}","","proc setupcheck {pin} {","    return [_hdf_setup_slack $pin]","}"], tips={"1":["Define a command that opens a report and gives back a way to read it.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","path":"Filename to open."}],"2":["Does the filename end in .gz? If so, run the next three lines.",{"if":"Run the next block only when the test is true.","string":"Ask Tcl to inspect or compare text. The next word selects the operation.","match":"Check whether text fits a pattern. A star can stand for any amount of text.","{*.gz}":"The star matches any filename prefix. The name must end with .gz.","$path":"Filename to open."}],"3":["Read the compressed file as raw bytes so Tcl leaves the compressed data intact.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","fp":"File handle that Tcl uses to read the report.","open":"Open a file and give back a handle, a name Tcl uses to read or write it.","$path":"Filename to open.","rb":"Read the file as raw bytes."}],"4":["Let Tcl unpack the gzip data as it reads.",{"zlib":"Tcl’s command for handling compressed data.","push":"Add a processing step to this open file.","gunzip":"Unpack gzip data while reading.","$fp":"File handle that Tcl uses to read the report."}],"5":["Recognize the different ways a text file can mark the end of a line.",{"fconfigure":"Change how Tcl reads from or writes to this file.","$fp":"File handle that Tcl uses to read the report.","-translation":"Choose how line endings are handled.","auto":"Recognize common line endings automatically."}],"6":["For a filename without .gz, take this branch instead.",{"else":"Take this branch when the preceding test is false."}],"7":["Open the plain text file for reading.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","fp":"File handle that Tcl uses to read the report.","open":"Open a file and give back a handle, a name Tcl uses to read or write it.","$path":"Filename to open."}],"9":["Give that handle to line 25. The report stays open.",{"return":"End this procedure now and pass the result back to its caller.","$fp":"File handle that Tcl uses to read the report."}],"12":["Define a command with three inputs. For line 125 they are o, -min_setup_margin and 20.0.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","name":"The name of the array in the calling procedure. For example, line 125 passes o.","key":"Name of the option being requested.","def":"Default to use when the option is absent."}],"13":["Let this procedure use the caller’s array. An array stores values under names such as -min_setup_margin.",{"upvar":"Give a variable from another procedure a name here.","$name":"Caller’s array name, here o.","o":"Array of user settings, indexed by option name."}],"14":["If the requested entry exists, give its value back immediately. A supplied zero counts as present.",{"if":"Run the next block only when the test is true.","return":"End this procedure now and pass the result back to its caller.","info":"Ask Tcl about the current state of the program.","exists":"Is a value stored under this name? Return 1 for yes or 0 for no.","o":"Array of user settings, indexed by option name.","$key":"Name of the option being requested.","$o":"Array of user settings, indexed by option name."}],"15":["The entry was missing. Give back the default value.",{"return":"End this procedure now and pass the result back to its caller.","$def":"Default to use when the option is absent."}],"18":["Decide what number to use for a reading from the timing tool.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","v":"Reading to check, such as 65."}],"19":["An empty reading or text containing “inf” becomes one billion. This placeholder can look like a very large margin.",{"if":"Run the next block only when the test is true.","string":"Ask Tcl to inspect or compare text. The next word selects the operation.","return":"End this procedure now and pass the result back to its caller.","$v":"Reading to check, such as 65.","eq":"Test whether two pieces of text are the same.","match":"Check whether text fits a pattern. A star can stand for any amount of text.","-nocase":"Treat uppercase and lowercase letters as the same.","1e9":"One billion. Here it stands in for an unavailable measurement."}],"20":["For a number such as 65, send that same number back.",{"if":"Run the next block only when the test is true.","string":"Ask Tcl to inspect or compare text. The next word selects the operation.","-strict":"Require a value of the requested type. Empty text does not pass.","return":"End this procedure now and pass the result back to its caller.","$v":"Reading to check, such as 65."}],"21":["Other text such as N/A also becomes one billion.",{"return":"End this procedure now and pass the result back to its caller.","1e9":"One billion. Here it stands in for an unavailable measurement."}],"24":["Define a command that reads a report and returns a list with one record per completed path.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","file":"Local name for the report filename."}],"25":["Open the file. The result lets gets read from the same file on each trip around the loop.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","fp":"File handle that Tcl uses to read the report.","$file":"Report filename."}],"26":["Start an empty list. Each finished path will add one record.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","paths":"List of completed path records."}],"27":["We have not seen a Startpoint line yet.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value."}],"28":["Read one line. A blank line has length zero and still counts. A result of −1 ends the loop.",{"while":"Keep repeating the commands as long as the test stays true.","gets":"Read one line into the named variable. Give back its length or −1 at the end.","$fp":"File handle that Tcl uses to read the report.","line":"Text just read from the report."}],"29":["For “Startpoint: START (DFF)”, save START in sp. The parentheses in the pattern mark which part to keep.",{"if":"Run the next block only when the test is true.","regexp":"Look for text matching a pattern and save the parts marked by parentheses.","{^\\s*Startpoint:\\s+(\\S+)}":"Match Startpoint: then capture the next word. ^ means beginning. \\s means space and \\S means a non-space character. * allows zero or more and + requires at least one. Parentheses capture text. \\( and \\) match real parentheses. [^)] means any character except a closing parenthesis.","$line":"Text just read from the report.","sp":"Startpoint name, where the signal begins."}],"30":["Remember that we are now reading a path.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value."}],"31":["Save the captured name for this path.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","start":"Startpoint name saved for this path.","$sp":"Startpoint name, where the signal begins."}],"32":["Begin with no path group. Otherwise a previous group could carry over.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","group":"Name of the timing group."}],"33":["Clear the previous endpoint name.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","endhdr":"Endpoint name from the report header."}],"34":["Start a fresh list of pins for this path.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","pins":"List of pin names paired with their cell types."}],"35":["Allow data pins to be collected until the data arrival time line appears.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","arrived":"Flag that becomes 1 at data arrival time."}],"36":["Go back to line 28 to read the next line.",{"continue":"Skip the rest of this turn through the loop and move to the next item."}],"38":["Skip unrelated text before the start of a path.",{"if":"Run the next block only when the test is true.","continue":"Skip the rest of this turn through the loop and move to the next item.","$in":"Flag that is 1 while we are inside a path."}],"39":["For “Endpoint: END (DFF)”, save END as the header name and read another line.",{"if":"Run the next block only when the test is true.","set":"Store the result in the variable named next. Use $ before a variable name to read its value.","continue":"Skip the rest of this turn through the loop and move to the next item.","regexp":"Look for text matching a pattern and save the parts marked by parentheses.","{^\\s*Endpoint:\\s+(\\S+)}":"Match Endpoint: then capture the next word. ^ means beginning. \\s means space and \\S means a non-space character. * allows zero or more and + requires at least one. Parentheses capture text. \\( and \\) match real parentheses. [^)] means any character except a closing parenthesis.","$line":"Text just read from the report.","e":"Endpoint name just captured.","endhdr":"Endpoint name from the report header.","$e":"Endpoint name just captured."}],"40":["For “Path Group: CLK”, save CLK as the group and read another line.",{"if":"Run the next block only when the test is true.","set":"Store the result in the variable named next. Use $ before a variable name to read its value.","continue":"Skip the rest of this turn through the loop and move to the next item.","regexp":"Look for text matching a pattern and save the parts marked by parentheses.","{^\\s*Path Group:\\s+(\\S+)}":"Match Path Group: then capture the next word. ^ means beginning. \\s means space and \\S means a non-space character. * allows zero or more and + requires at least one. Parentheses capture text. \\( and \\) match real parentheses. [^)] means any character except a closing parenthesis.","$line":"Text just read from the report.","g":"Timing group just captured.","group":"Name of the timing group.","$g":"Timing group just captured."}],"41":["For “slack (VIOLATED) -35”, capture VIOLATED in st and -35 in sv. This marks the end of the path.",{"if":"Run the next block only when the test is true.","regexp":"Look for text matching a pattern and save the parts marked by parentheses.","{^\\s*slack\\s*\\(([^)]*)\\)\\s*(\\S*)}":"Capture the status in parentheses, then the slack value. ^ means beginning. \\s means space and \\S means a non-space character. * allows zero or more and + requires at least one. Parentheses capture text. \\( and \\) match real parentheses. [^)] means any character except a closing parenthesis.","$line":"Text just read from the report.","st":"Status text such as VIOLATED.","sv":"Slack text such as -35."}],"42":["Keep everything starting at the second pair. Tcl starts counting at 0. The first pair is discarded regardless of its name.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","end":"Use the last position in this list.","pins":"List of pin names paired with their cell types.","lrange":"Take part of a list, including both positions given.","$pins":"List of pin names paired with their cell types."}],"43":["Make one record. Each plain label is followed by its value. Add the whole record to the list of paths.",{"lappend":"Add one or more new items to the end of a named list.","paths":"List of completed path records.","dict":"Work with a dictionary, a group of labels and their values.","create":"Build a dictionary from alternating labels and values.","start":"Label for the startpoint.","$start":"Startpoint name saved for this path.","endhdr":"Label for the endpoint header.","$endhdr":"Endpoint name from the report header.","group":"Label for the path group.","$group":"Name of the timing group.","status":"Label for the result such as VIOLATED.","$st":"Status text such as VIOLATED.","slack":"Label for the hold slack.","$sv":"Slack text such as -35.","pins":"Label for the list of pin and cell pairs.","$pins":"List of pin names paired with their cell types."}],"44":["Wait for another Startpoint before collecting more pins.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value."}],"45":["Go to line 28 for the next line.",{"continue":"Skip the rest of this turn through the loop and move to the next item."}],"47":["After data arrival, ignore more pin rows. The slack test above still runs first.",{"if":"Run the next block only when the test is true.","continue":"Skip the rest of this turn through the loop and move to the next item.","$arrived":"Flag that becomes 1 at data arrival time."}],"48":["Stop collecting pins here so capture clock pins do not enter the data path.",{"if":"Run the next block only when the test is true.","set":"Store the result in the variable named next. Use $ before a variable name to read its value.","continue":"Skip the rest of this turn through the loop and move to the next item.","regexp":"Look for text matching a pattern and save the parts marked by parentheses.","{data arrival time}":"Look for these exact words in the report.","$line":"Text just read from the report.","arrived":"Flag that becomes 1 at data arrival time."}],"49":["For “U3/A (BUF)”, save U3/A in pin and BUF in ref.",{"if":"Run the next block only when the test is true.","regexp":"Look for text matching a pattern and save the parts marked by parentheses.","{^\\s*(\\S+)\\s+\\(([^)]+)\\)}":"Capture a pin name, then the cell type in parentheses. ^ means beginning. \\s means space and \\S means a non-space character. * allows zero or more and + requires at least one. Parentheses capture text. \\( and \\) match real parentheses. [^)] means any character except a closing parenthesis.","$line":"Text just read from the report.","pin":"Pin name, for example U3/A.","ref":"Cell type or port label paired with the pin."}],"50":["A net is a wire connecting pins. Skip that row.",{"if":"Run the next block only when the test is true.","$ref":"Cell type or port label paired with the pin.","eq":"Test whether two pieces of text are the same."}],"51":["Add the pin and its cell type as a single pair, such as {U3/A BUF}.",{"list":"Make one list. Each argument becomes a separate item, even if it contains spaces.","lappend":"Add one or more new items to the end of a named list.","pins":"List of pin names paired with their cell types.","$pin":"Pin name, for example U3/A.","$ref":"Cell type or port label paired with the pin."}],"54":["We reached the end of the report. Release the file handle.",{"close":"Finish using the file and release its handle.","$fp":"File handle that Tcl uses to read the report."}],"55":["Give line 145 the completed list of path records.",{"return":"End this procedure now and pass the result back to its caller.","$paths":"List of completed path records."}],"58":["The caller supplies a pin name. Inside this procedure that value is called pin. The caller can use a different name, such as pn.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","pin":"Pin name, for example U3/A."}],"59":["The text U3/A tells the tool what to find. The result in p is a collection of matching design objects. The next lines use those objects to read timing.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","-quiet":"Ask the timing tool to suppress routine messages, such as a lookup that finds no objects.","p":"Collection of matching pins in the timing tool.","get_pins":"Ask the timing tool to find pins. A pin is a connection on a cell.","$pin":"Pin name, for example U3/A."}],"60":["Did the search find zero pins? If so, stop here and give back empty text.",{"if":"Run the next block only when the test is true.","return":"End this procedure now and pass the result back to its caller.","sizeof_collection":"Count the design objects returned by the tool.","$p":"Collection of matching pins in the timing tool."}],"61":["The tool reads the rising transition first. _hdf_num checks that reading and gives back a number for r.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","-quiet":"Ask the timing tool to suppress routine messages, such as a lookup that finds no objects.","r":"Local variable that holds the rising transition slack.","get_attribute":"Read one property from a design object.","$p":"Collection of matching pins in the timing tool.","max_rise_slack":"Spare time before data would arrive too late for a 0 to 1 change."}],"62":["Repeat the lookup for the falling transition. Its slack goes into f.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","-quiet":"Ask the timing tool to suppress routine messages, such as a lookup that finds no objects.","f":"Fall slack, for example 65.","get_attribute":"Read one property from a design object.","$p":"Collection of matching pins in the timing tool.","max_fall_slack":"Spare time before data would arrive too late for a 1 to 0 change."}],"63":["Both transitions must meet setup. The smaller slack tells us how much time they can both afford to lose.",{"return":"End this procedure now and pass the result back to its caller.","expr":"Evaluate a calculation or comparison and give back the result.","min":"Choose the smaller of the numbers inside the parentheses.","$r":"Rise slack, for example 80.","$f":"Fall slack, for example 65."}],"66":["Define a yes or no question. Can the script consider this pin for a buffer?",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","pin":"Pin name, for example U3/A."}],"67":["Find the pin by its name in the timing tool.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","-quiet":"Ask the timing tool to suppress routine messages, such as a lookup that finds no objects.","p":"Collection of matching pins in the timing tool.","get_pins":"Ask the timing tool to find pins. A pin is a connection on a cell.","$pin":"Pin name, for example U3/A."}],"68":["No matching pin means no. Return 0.",{"if":"Run the next block only when the test is true.","return":"End this procedure now and pass the result back to its caller.","sizeof_collection":"Count the design objects returned by the tool.","$p":"Collection of matching pins in the timing tool."}],"69":["A buffer goes on the receiving side. Reject a pin whose direction is anything other than in.",{"if":"Run the next block only when the test is true.","-quiet":"Ask the timing tool to suppress routine messages, such as a lookup that finds no objects.","get_attribute":"Read one property from a design object.","$p":"Collection of matching pins in the timing tool.","direction":"Whether a pin receives a signal or sends one.","ne":"Test whether two pieces of text differ."}],"70":["Skip clock pins. The script is trying to delay the data signal.",{"if":"Run the next block only when the test is true.","string":"Ask Tcl to inspect or compare text. The next word selects the operation.","-strict":"Require a value of the requested type. Empty text does not pass.","-quiet":"Ask the timing tool to suppress routine messages, such as a lookup that finds no objects.","return":"End this procedure now and pass the result back to its caller.","get_attribute":"Read one property from a design object.","$p":"Collection of matching pins in the timing tool.","is_clock_pin":"A property that says whether this pin carries a clock signal."}],"71":["The pin passed all three tests. Return 1 for yes.",{"return":"End this procedure now and pass the result back to its caller."}],"74":["Define a command with no inputs. It looks for the worst setup slack in the current timing session.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","{}":"This procedure takes no inputs. It reads the active timing session."}],"75":["Try to get one worst setup path. If the query raises an error, use one billion as a placeholder.",{"if":"Run the next block only when the test is true.","return":"End this procedure now and pass the result back to its caller.","catch":"Try the command in braces. Give 0 for normal completion and a nonzero code for an error or other interruption.","get_timing_paths":"Ask the timing tool to find signal paths.","-delay_type":"Choose the type of timing check.","max":"Look for late data arrival, the setup check.","-max_paths":"Ask for at most the following number of paths.","p":"Result of the setup path query.","1e9":"One billion. Here it stands in for an unavailable measurement."}],"76":["Use the same placeholder when the tool returns no path.",{"if":"Run the next block only when the test is true.","return":"End this procedure now and pass the result back to its caller.","sizeof_collection":"Count the design objects returned by the tool.","$p":"Result of the setup path query.","1e9":"One billion. Here it stands in for an unavailable measurement."}],"77":["Read slack from that path and pass the reading through the number check.",{"return":"End this procedure now and pass the result back to its caller.","-quiet":"Ask the timing tool to suppress routine messages, such as a lookup that finds no objects.","get_attribute":"Read one property from a design object.","$p":"Result of the setup path query.","slack":"Property giving the spare time on the returned setup path."}],"80":["Look for the lowest setup slack across the pins of the new buffers.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","cells":"Collection of newly inserted cells."}],"81":["Start high so the first ordinary reading will be smaller. If every reading is missing, this value may survive.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","m":"Smallest setup slack found so far.","1e9":"One billion. The script uses it as a starting value or a placeholder."}],"82":["Take one newly inserted buffer at a time.",{"foreach_in_collection":"Repeat the commands for each design object found by the timing tool.","c":"Cell being visited.","$cells":"Collection of newly inserted cells."}],"83":["Take one pin of this buffer at a time.",{"-quiet":"Ask the timing tool to suppress routine messages, such as a lookup that finds no objects.","foreach_in_collection":"Repeat the commands for each design object found by the timing tool.","p":"Current buffer pin object.","get_pins":"Ask the timing tool to find pins. A pin is a connection on a cell.","-of_objects":"Find the pins belonging to the following cell.","$c":"Cell being visited."}],"84":["Get the name of this pin, then ask for the lower of its rise and fall readings.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","s":"Setup slack at the current pin.","get_object_name":"Read the text name of a design object.","$p":"Current buffer pin object."}],"85":["Replace the smallest reading so far only when a smaller number is available.",{"if":"Run the next block only when the test is true.","$s":"Setup slack at the current pin.","ne":"Test whether two pieces of text differ.","$m":"Smallest setup slack found so far.","m":"Smallest setup slack found so far."}],"88":["Send the lowest value to line 253, which stores it in chk.",{"return":"End this procedure now and pass the result back to its caller.","$m":"Smallest setup slack found so far."}],"91":["Define a command that tries to undo the current insertion.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","cells":"Collection of newly inserted cells."}],"92":["If the collection is empty, there is nothing to remove. Leave now.",{"if":"Run the next block only when the test is true.","return":"End this procedure now and pass the result back to its caller.","sizeof_collection":"Count the design objects returned by the tool.","$cells":"Collection of newly inserted cells."}],"93":["Ask the timing tool to remove these buffers. The caller ignores the result, so removal is unconfirmed.",{"catch":"Try the command in braces. Give 0 for normal completion and a nonzero code for an error or other interruption.","remove_buffer":"Ask the tool to undo a buffer insertion.","$cells":"Collection of newly inserted cells."}],"96":["Line 245 supplies four things in order. These are the target pin, buffer type, count and beginning of each new name.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","pin":"Pin name, for example U3/A.","lib":"Type of buffer from the cell library.","nbuf":"Number of buffers requested for this path.","prefix":"First part of the name shared by buffers in this attempt."}],"97":["Start with no cell objects. The tool needs these objects if we undo the insertion.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","cells":"Collection of newly inserted cells."}],"98":["Start an empty list of names for later commands.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","names":"List of buffer names."}],"99":["Count from 1 through the requested number of buffers. For two buffers, i takes the values 1 and 2.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","for":"Start a counter, test whether to keep going, and change the counter after each trip.","i":"Buffer number within one attempt.","$i":"Buffer number within one attempt.","$nbuf":"Number of buffers requested for this path.","incr":"Add one to the named variable."}],"100":["If prefix is FIX_1 and i is 2, the name becomes FIX_1_2.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","nm":"Name for one new buffer.","${prefix}":"First part of the name shared by buffers in this attempt. Braces mark where the variable name ends.","$i":"Buffer number within one attempt."}],"101":["Try to insert one buffer. Treat either a Tcl error or the result “0” as failure.",{"if":"Run the next block only when the test is true.","catch":"Try the command in braces. Give 0 for normal completion and a nonzero code for an error or other interruption.","insert_buffer":"Ask the tool to add a cell that delays a signal while keeping its logic value.","get_pins":"Ask the timing tool to find pins. A pin is a connection on a cell.","$pin":"Pin name, for example U3/A.","$lib":"Type of buffer from the cell library.","-new_net_names":"Give the new wire the following name.","$nm":"Name for one new buffer.","-new_cell_names":"Give the new buffer cell the following name.","res":"Result or error message from the insertion command.","$res":"Result or error message from the insertion command.","eq":"Test whether two pieces of text are the same."}],"102":["Ask to remove any buffers already found during this attempt.",{"$cells":"Collection of newly inserted cells."}],"103":["Return four items to line 245. They mean failure, no objects, no names and a message explaining what happened.",{"return":"End this procedure now and pass the result back to its caller.","list":"Make one list. Each argument becomes a separate item, even if it contains spaces.","insert_buffer":"Ask the tool to add a cell that delays a signal while keeping its logic value.","$res":"Result or error message from the insertion command."}],"105":["Search the design for the new cell by the name we requested.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","-quiet":"Ask the timing tool to suppress routine messages, such as a lookup that finds no objects.","c":"New buffer cell found by name.","get_cells":"Find cells in the loaded design by name.","-hierarchical":"Also look inside nested blocks of the design.","$nm":"Name for one new buffer."}],"106":["If the name was missing, try the result of insert_buffer as a second way to find the cell.",{"if":"Run the next block only when the test is true.","set":"Store the result in the variable named next. Use $ before a variable name to read its value.","-quiet":"Ask the timing tool to suppress routine messages, such as a lookup that finds no objects.","sizeof_collection":"Count the design objects returned by the tool.","$c":"New buffer cell found by name.","catch":"Try the command in braces. Give 0 for normal completion and a nonzero code for an error or other interruption.","c":"New buffer cell found by name.","get_cells":"Find cells in the loaded design by name.","$res":"Result or error message from the insertion command."}],"107":["Did both searches miss the cell?",{"if":"Run the next block only when the test is true.","sizeof_collection":"Count the design objects returned by the tool.","$c":"New buffer cell found by name."}],"108":["Try to undo earlier insertions. A cell we could not find is missing from this collection.",{"$cells":"Collection of newly inserted cells."}],"109":["Tell line 245 which name could not be found.",{"return":"End this procedure now and pass the result back to its caller.","list":"Make one list. Each argument becomes a separate item, even if it contains spaces.","$nm":"Name for one new buffer."}],"111":["Keep the new cell object so the tool can check or remove it.",{"append_to_collection":"Add design objects to the collection named next.","cells":"Collection of newly inserted cells.","$c":"New buffer cell found by name."}],"112":["Also save its requested name so the script can write commands to a file.",{"lappend":"Add one or more new items to the end of a named list.","names":"List of buffer names.","$nm":"Name for one new buffer."}],"114":["Return four items. Line 245 puts them in good, cells, names and err. The empty last item means no error.",{"return":"End this procedure now and pass the result back to its caller.","list":"Make one list. Each argument becomes a separate item, even if it contains spaces.","$cells":"Collection of newly inserted cells.","$names":"List of buffer names."}],"117":["The first input tells Tcl where to write. The remaining nine inputs are the values for one row.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","fh":"File handle for writing a row.","slack":"Hold slack from the original report.","status":"Decision for this path.","ep":"Endpoint pin, where the path ends.","sp":"Startpoint name, where the signal begins.","group":"Name of the timing group.","pin":"Pin recorded in the decision row.","pslack":"Setup reading written in this row.","nbuf":"Number of buffers requested for this path.","note":"Explanation recorded for this decision."}],"118":["Change commas in the note to semicolons so they do not split the note into extra columns.",{"regsub":"Find matching text and replace it.","-all":"Replace every match.","$note":"Explanation recorded for this decision.","note":"Explanation recorded for this decision."}],"119":["Build the row as a list, put commas between the values and write the row to the open file.",{"list":"Make one list. Each argument becomes a separate item, even if it contains spaces.","puts":"Write a line of text to the given file handle.","$fh":"File handle for writing a row.","join":"Put the following separator between the list items to make one line of text.","$slack":"Hold slack from the original report.","$status":"Decision for this path.","$ep":"Endpoint pin, where the path ends.","$sp":"Startpoint name, where the signal begins.","$group":"Name of the timing group.","$pin":"Pin name, for example U3/A.","$pslack":"Setup reading written in this row.","$nbuf":"Number of buffers requested for this path.","$note":"Explanation recorded for this decision."}],"122":["Define the main procedure. Tcl gives the special last argument args a list of everything the caller typed after hold_div_fix.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","args":"List of arguments passed to hold_div_fix."}],"123":["Turn the typed arguments into named entries. For example, hold.rpt goes into o(report).",{"parse_proc_arguments":"Have the timing tool read the supplied arguments using the definitions at lines 307–321.","$args":"List of arguments passed to hold_div_fix.","o":"Array of user settings, indexed by option name."}],"124":["Read the required report filename from that array. Store it in rpt.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","rpt":"Report filename.","$o":"Array of user settings, indexed by option name."}],"125":["Read the setup time required per buffer. Use 20.0 when the option is missing.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","thr":"Setup time required per buffer.","o":"Pass the name o so the helper can look inside the caller’s settings.","-min_setup_margin":"Setup time required for each requested buffer."}],"126":["Choose the kind of buffer to insert. EXAMPLE_BUF stands for a buffer in a cell library.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","lib":"Type of buffer from the cell library.","o":"Pass the name o so the helper can look inside the caller’s settings.","-buffer":"Name of the buffer cell type to insert.","EXAMPLE_BUF":"An example buffer name used for teaching."}],"127":["Read the estimated hold improvement per buffer. The default 0 switches off the estimate and makes the script request one buffer per path.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","per_buf":"Estimated hold improvement per buffer.","o":"Pass the name o so the helper can look inside the caller’s settings.","-hold_per_buf":"Estimated hold improvement from one buffer. Zero selects one buffer per path."}],"128":["Set the cap on the calculated number of buffers. The default is 4.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","max_buf":"Limit on the calculated buffer count.","o":"Pass the name o so the helper can look inside the caller’s settings.","-max_buf":"Upper limit on the calculated buffer count."}],"129":["Set the lowest acceptable setup slack on the new buffers after insertion. The default is 0 ps.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","guard":"Lowest allowed setup slack after insertion.","o":"Pass the name o so the helper can look inside the caller’s settings.","-setup_guard":"Lowest acceptable setup slack on the new buffer pins."}],"130":["Allow the worst setup slack to drop by up to 0.5 ps from its original value by default.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","tol":"Allowed drop in worst setup slack.","o":"Pass the name o so the helper can look inside the caller’s settings.","-wns_tol":"How far the worst setup slack may fall from its starting value."}],"131":["Try at most 3 candidate locations per path by default. Each location counts as one attempt, even if it needs several buffers.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","max_tries":"Number of candidate pins allowed per path.","o":"Pass the name o so the helper can look inside the caller’s settings.","-max_tries":"Maximum number of different pins to try on one path."}],"132":["Limit how many violating paths get processed. Zero means take them all.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","max_paths":"Limit on violating paths to visit.","o":"Pass the name o so the helper can look inside the caller’s settings.","-max_paths":"Limit how many paths to consider."}],"133":["Check whether the caller supplied -dry_run. Store 1 for yes or 0 for no.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","dry":"Flag set to 1 when the user requests planning only.","info":"Ask Tcl about the current state of the program.","exists":"Is a value stored under this name? Return 1 for yes or 0 for no.","o":"Array of user settings, indexed by option name.","-dry_run":"Plan the changes and write files without editing the design."}],"134":["Get the current time and turn it into a label such as 1218_103305 for December 18 at 10:33:05. It goes into filenames and buffer names.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","tag":"Date and time used in names.","clock":"Ask Tcl for the current time or turn it into readable text.","format":"Turn a time value into text.","seconds":"Read the current time in seconds.","-format":"The next word tells Tcl how to display the date and time.","%m%d_%H%M%S":"Month, day, underscore, hour, minute and second. Example 1218_103305."}],"135":["Use the requested output folder. The default comes from making the report path absolute and taking its parent folder.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","out_dir":"Folder for the output files.","o":"Pass the name o so the helper can look inside the caller’s settings.","-out_dir":"Folder for the files written by this run.","file":"Work with files and folder names.","dirname":"Get the folder containing the file.","normalize":"Turn the filename into a full path.","$rpt":"Report filename."}],"137":["Ask whether the report is readable. The exclamation mark flips the answer, so the block runs when reading would fail.",{"if":"Run the next block only when the test is true.","file":"Work with files and folder names.","readable":"Check whether this file can be read.","$rpt":"Report filename."}],"138":["Print an error naming the report.",{"echo":"Print a message in the timing tool.","$rpt":"Report filename."}],"139":["Stop the procedure and return zero. A zero can also mean that the script accepted no fixes, so check the messages.",{"return":"End this procedure now and pass the result back to its caller."}],"141":["Create the output folder if needed.",{"file":"Work with files and folder names.","mkdir":"Create the directory if needed.","$out_dir":"Folder for the output files."}],"143":["Start with an empty list called viol for violations.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","viol":"List of failing paths paired with their slack."}],"144":["Start counting all parsed paths at zero.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","n_parsed":"Number of records read."}],"145":["Read the entire report first. Then take one path record at a time and call it p inside the loop.",{"foreach":"Take one item at a time from a Tcl list and repeat the commands for it.","p":"Path record from the report.","$rpt":"Report filename."}],"146":["Add one to the number of paths read, even if this path passed.",{"incr":"Add one to the named variable.","n_parsed":"Number of records read."}],"147":["Each path is a dictionary, like a card with labeled fields. Read its slack field into s.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","s":"Hold slack from the report.","dict":"Work with a dictionary, a group of labels and their values.","get":"Read the value saved under the following label.","$p":"Path record from the report.","slack":"Label for the hold slack."}],"148":["Keep a path only when the status starts with VIOLATED and the slack looks like a number. The star allows extra text after VIOLATED.",{"if":"Run the next block only when the test is true.","string":"Ask Tcl to inspect or compare text. The next word selects the operation.","-strict":"Require a value of the requested type. Empty text does not pass.","match":"Check whether text fits a pattern. A star can stand for any amount of text.","VIOLATED*":"Match any status beginning with VIOLATED.","dict":"Work with a dictionary, a group of labels and their values.","get":"Read the value saved under the following label.","$p":"Path record from the report.","status":"Label for the result such as VIOLATED.","$s":"Hold slack from the report."}],"149":["Add a pair to the list. The first item is the slack, and the second is the whole path card.",{"list":"Make one list. Each argument becomes a separate item, even if it contains spaces.","lappend":"Add one or more new items to the end of a named list.","viol":"List of failing paths paired with their slack.","$s":"Hold slack from the report.","$p":"Path record from the report."}],"152":["Sort by the first item, numbered 0, as a real number. For example, −35 comes before −12, so the worst problem goes first.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","viol":"List of failing paths paired with their slack.","lsort":"Put the items of a list in order.","-real":"Compare numbers including their fractional parts.","-index":"Choose the position inside each item to compare. Counting begins at 0.","$viol":"List of failing paths paired with their slack."}],"153":["Show how many paths were read, how many failed, the setup requirement and the buffer type. Add DRY RUN if requested.",{"echo":"Print a message in the timing tool.","$n_parsed":"Number of records read.","llength":"Count the items in a list.","$viol":"List of failing paths paired with their slack.","$thr":"Setup time required per buffer.","$lib":"Type of buffer from the cell library.","$dry":"Flag set to 1 when the user requests planning only."}],"155":["Build the name for the ECO file. ECO means engineering change order. Here it is a list of commands for adding buffers.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","eco_file":"Name of the file containing insertion commands.","$out_dir":"Folder for the output files.","${tag}":"Date and time used in names. Braces mark where the variable name ends."}],"156":["Build the name for a Tcl file that can undo the recorded changes.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","rev_file":"Name of the file containing removal commands.","$out_dir":"Folder for the output files.","${tag}":"Date and time used in names. Braces mark where the variable name ends."}],"157":["Build the name for a CSV file, a table you can open in a spreadsheet.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","csv_file":"Name of the table of decisions.","$out_dir":"Folder for the output files.","${tag}":"Date and time used in names. Braces mark where the variable name ends."}],"158":["Open the ECO file for writing. The handle eco_fh is how later commands write into it. The w mode clears any existing file of that name.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","eco_fh":"Handle for writing insertion commands.","open":"Open a file and give back a handle, a name Tcl uses to read or write it.","$eco_file":"Name of the file containing insertion commands."}],"159":["Open the CSV file the same way.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","csv_fh":"Handle for writing decisions as comma-separated values.","open":"Open a file and give back a handle, a name Tcl uses to read or write it.","$csv_file":"Name of the table of decisions."}],"160":["Write the column names on the first row of the CSV.",{"puts":"Write a line of text to the given file handle.","$csv_fh":"Handle for writing decisions as comma-separated values."}],"162":["For a real run, _hdf_wns asks for the worst setup slack before any edits. A dry run uses 1e9, meaning one billion, as a placeholder and skips this check.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","expr":"Evaluate a calculation or comparison and give back the result.","wns0":"Worst setup slack before the first edit.","$dry":"Flag set to 1 when the user requests planning only.","1e9":"One billion. The script uses it as a starting value or a placeholder."}],"163":["Print the starting setup score only for a real run.",{"if":"Run the next block only when the test is true.","$dry":"Flag set to 1 when the user requests planning only.","echo":"Print a message in the timing tool.","$wns0":"Worst setup slack before the first edit."}],"165":["Start an empty lookup table. Later, done(pinName) records how many buffers were planned or accepted there.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","array":"A set of values looked up by names inside parentheses.","done":"Array that remembers a buffer count for each chosen pin."}],"166":["Start a list of undo commands.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","revert":"List of commands to undo recorded changes."}],"167":["Start the attempt number at zero. It helps make different names for different attempts.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","idx":"Attempt number across all paths."}],"168":["Start the count of paths processed at zero.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","n_done":"Number of paths visited."}],"169":["Make six counters and set each to zero. Each counter is a labeled entry in cnt.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","foreach":"Take one item at a time from a Tcl list and repeat the commands for it.","k":"Counter name from the list.","fixed":"An insertion accepted by the setup checks. Hold still needs a fresh check.","planned":"A path selected in a dry run.","covered":"A path sharing a previously chosen pin.","no_margin":"No usable pin met the setup requirement.","failed":"No attempt on this path succeeded.","reverted":"An attempt rejected by setup checks. Removal is not confirmed.","cnt":"Array of counts, one entry for each outcome.","$k":"Counter name from the list."}],"171":["Take the next item from the worst-first list. This loop ends at line 277.",{"foreach":"Take one item at a time from a Tcl list and repeat the commands for it.","item":"Pair containing hold slack and a path record.","$viol":"List of failing paths paired with their slack."}],"172":["If a positive limit was given and we have reached it, leave the path loop.",{"if":"Run the next block only when the test is true.","break":"Leave the closest loop immediately.","$max_paths":"Limit on violating paths to visit.","$n_done":"Number of paths visited."}],"173":["Count this path as processed, even if it later gets skipped.",{"incr":"Add one to the named variable.","n_done":"Number of paths visited."}],"174":["Unpack the pair from line 149. Put the number into slack and the path record into p.",{"lassign":"Give successive list items to the variable names that follow.","$item":"Pair containing hold slack and a path record.","slack":"Hold slack from the original report.","p":"Path record from the report."}],"175":["Get the list of pin and cell-type pairs.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","pins":"Label for the list of pin and cell pairs.","dict":"Work with a dictionary, a group of labels and their values.","get":"Read the value saved under the following label.","$p":"Path record from the report."}],"176":["Get the name of the startpoint, where the path begins.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","sp":"Startpoint name, where the signal begins.","dict":"Work with a dictionary, a group of labels and their values.","get":"Read the value saved under the following label.","$p":"Path record from the report.","start":"Label for the startpoint."}],"177":["Get the timing group the report assigned to this path.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","group":"Label for the path group.","dict":"Work with a dictionary, a group of labels and their values.","get":"Read the value saved under the following label.","$p":"Path record from the report."}],"178":["Take the last pair in pins, then read its first item to get the endpoint pin name. For {END/D DFF}, the answer is END/D. The script uses the pin list here and ignores the saved Endpoint header.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","end":"Use the last position in this list.","ep":"Endpoint pin, where the path ends.","lindex":"Read one list item by position. The first item has position 0.","$pins":"List of pin names paired with their cell types."}],"180":["Start with no match.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","hit":"Pin shared with an earlier choice."}],"181":["Visit every pin pair on this path.",{"foreach":"Take one item at a time from a Tcl list and repeat the commands for it.","x":"Pair containing a pin name and a cell type.","$pins":"List of pin names paired with their cell types."}],"182":["Take its first item, the pin name. If that name is already in done, remember it as hit and stop searching this path.",{"if":"Run the next block only when the test is true.","set":"Store the result in the variable named next. Use $ before a variable name to read its value.","break":"Leave the closest loop immediately.","info":"Ask Tcl about the current state of the program.","exists":"Is a value stored under this name? Return 1 for yes or 0 for no.","done":"Array that remembers a buffer count for each chosen pin.","lindex":"Read one list item by position. The first item has position 0.","$x":"Pair containing a pin name and a cell type.","hit":"Pin shared with an earlier choice."}],"184":["If hit contains a name, the current path shares a previously chosen pin.",{"if":"Run the next block only when the test is true.","$hit":"Pin shared with an earlier choice.","ne":"Test whether two pieces of text differ."}],"185":["Add one to the covered count.",{"incr":"Add one to the named variable.","cnt":"Array of counts, one entry for each outcome.","covered":"A path sharing a previously chosen pin."}],"186":["Write a spreadsheet row with the shared pin and its recorded buffer count. Covered means the paths overlap there. The script has no new hold result for this path.",{"$csv_fh":"Handle for writing decisions as comma-separated values.","$slack":"Hold slack from the original report.","covered":"Status written to the CSV file. A path sharing a previously chosen pin.","$ep":"Endpoint pin, where the path ends.","$sp":"Startpoint name, where the signal begins.","$group":"Name of the timing group.","$hit":"Pin shared with an earlier choice.","$done":"Array that remembers a buffer count for each chosen pin."}],"187":["Skip to the next violating path at line 171.",{"continue":"Skip the rest of this turn through the loop and move to the next item."}],"190":["Begin with one buffer. This is what the shortcut uses by default.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","nbuf":"Number of buffers requested for this path."}],"191":["Only do the following calculation if the caller gave a positive estimate of hold improvement per buffer.",{"if":"Run the next block only when the test is true.","$per_buf":"Estimated hold improvement per buffer."}],"192":["Change −35 into +35, divide by 20 to get 1.75, round up with ceil to 2, then make it an integer. double makes the division keep the fractional part.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","expr":"Evaluate a calculation or comparison and give back the result.","nbuf":"Number of buffers requested for this path.","ceil":"Round up to the next whole number. For example, 1.75 becomes 2.","$slack":"Hold slack from the original report.","$per_buf":"Estimated hold improvement per buffer."}],"193":["If the result is below one, raise it to one.",{"if":"Run the next block only when the test is true.","set":"Store the result in the variable named next. Use $ before a variable name to read its value.","$nbuf":"Number of buffers requested for this path.","nbuf":"Number of buffers requested for this path."}],"194":["If it is above the cap, lower it to the cap. For example, a request for six becomes four with the default cap.",{"if":"Run the next block only when the test is true.","set":"Store the result in the variable named next. Use $ before a variable name to read its value.","$nbuf":"Number of buffers requested for this path.","$max_buf":"Limit on the calculated buffer count.","nbuf":"Number of buffers requested for this path."}],"196":["Each buffer needs its own share of setup slack. Multiply the requirement per buffer by the number requested.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","expr":"Evaluate a calculation or comparison and give back the result.","need":"Total setup time required for all requested buffers.","$thr":"Setup time required per buffer.","$nbuf":"Number of buffers requested for this path."}],"198":["Make an empty list of candidates for this path.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","cands":"List of possible places to insert buffers."}],"199":["Start counting eligible internal pins. This count includes pins that later fail the setup margin test.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","n_inner":"Number of eligible internal pins before checking their setup time."}],"200":["Start a position counter to remember where each pin appears along the route.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","pos":"Position along the path."}],"201":["Visit the pin pairs from the first through the second to last. Save the final pin for a special case.",{"foreach":"Take one item at a time from a Tcl list and repeat the commands for it.","x":"Pair containing a pin name and a cell type.","lrange":"Take part of a list, including both positions given.","$pins":"List of pin names paired with their cell types.","end-1":"The position immediately before the last one."}],"202":["Split a pair into pn, the pin name, and ref, the cell type or port label.",{"lassign":"Give successive list items to the variable names that follow.","$x":"Pair containing a pin name and a cell type.","pn":"Pin name, for example U3/A.","ref":"Cell type or port label paired with the pin."}],"203":["Move the position counter forward one place.",{"incr":"Add one to the named variable.","pos":"Position along the path."}],"204":["Skip entries marked as input, output or bidirectional design ports.",{"if":"Run the next block only when the test is true.","continue":"Skip the rest of this turn through the loop and move to the next item.","$ref":"Cell type or port label paired with the pin."}],"205":["Only a non-clock input pin can reach the next line. The exclamation point reverses the result, so a zero skips this pin.",{"if":"Run the next block only when the test is true.","continue":"Skip the rest of this turn through the loop and move to the next item.","$pn":"Pin name, for example U3/A."}],"206":["Count this as an eligible internal pin before measuring its slack.",{"incr":"Add one to the named variable.","n_inner":"Number of eligible internal pins before checking their setup time."}],"207":["The caller supplies the pin name in pn. Tcl runs _hdf_setup_slack first, then stores its answer in s. Open the procedure name to follow the calculation.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","s":"Store the answer under this name. Here s is short for slack.","$pn":"The $ means read. If pn contains U3/A, pass U3/A to the procedure."}],"208":["Suppose s is 30 and need is 40. The test 30 < 40 is true, so Tcl skips the pin. With 65 it keeps going.",{"if":"Run the next block only when the test is true.","$s":"Setup slack at the current pin.","eq":"Test whether two pieces of text are the same.","$need":"Total setup time required for all requested buffers."}],"209":["Save the pin name, slack and position together. U2/A might be saved as {U2/A 65 2}.",{"list":"Make one list. Each argument becomes a separate item, even if it contains spaces.","lappend":"Add one or more new items to the end of a named list.","cands":"List of possible places to insert buffers.","$pn":"Pin name, for example U3/A.","$s":"Setup slack at the current pin.","$pos":"Position along the path."}],"211":["Consider the endpoint only if there were zero eligible internal pins, the endpoint has a name and it passes the pin check. Even one eligible internal pin with too little slack prevents this fallback.",{"if":"Run the next block only when the test is true.","$n_inner":"Number of eligible internal pins before checking their setup time.","$ep":"Endpoint pin, where the path ends.","ne":"Test whether two pieces of text differ."}],"212":["Read the endpoint's setup slack.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","s":"Setup slack at the current pin.","$ep":"Endpoint pin, where the path ends."}],"213":["If it has enough slack, put it on the list with position zero.",{"if":"Run the next block only when the test is true.","$s":"Setup slack at the current pin.","ne":"Test whether two pieces of text differ.","$need":"Total setup time required for all requested buffers.","lappend":"Add one or more new items to the end of a named list.","cands":"List of possible places to insert buffers.","$ep":"Endpoint pin, where the path ends."}],"215":["The inner sort puts later pins first. The outer sort puts larger slack first and keeps that earlier order for ties.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","cands":"List of possible places to insert buffers.","lsort":"Put the items of a list in order.","-real":"Compare numbers including their fractional parts.","-decreasing":"Put larger values first.","-index":"Choose the position inside each item to compare. Counting begins at 0.","-integer":"Compare whole numbers.","$cands":"List of possible places to insert buffers."}],"217":["Check whether the candidate list is empty.",{"if":"Run the next block only when the test is true.","llength":"Count the items in a list.","$cands":"List of possible places to insert buffers."}],"218":["Count this path under no_margin. This also covers paths where no usable pin was found.",{"incr":"Add one to the named variable.","cnt":"Array of counts, one entry for each outcome.","no_margin":"No usable pin met the setup requirement."}],"219":["Record the reason and the required setup margin in the CSV.",{"$csv_fh":"Handle for writing decisions as comma-separated values.","$slack":"Hold slack from the original report.","no_margin":"Status written to the CSV file. No usable pin met the setup requirement.","$ep":"Endpoint pin, where the path ends.","$sp":"Startpoint name, where the signal begins.","$group":"Name of the timing group.","$nbuf":"Number of buffers requested for this path.","$need":"Total setup time required for all requested buffers."}],"220":["Move on to the next path.",{"continue":"Skip the rest of this turn through the loop and move to the next item."}],"223":["Set the success flag to zero. Nothing has worked on this path yet.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","ok":"Flag that becomes 1 on success."}],"224":["Start with an empty explanation for a possible failure.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","note":"Explanation recorded for this decision."}],"225":["Reset the number of tries for this path.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","tries":"Number of pins tried on this path."}],"226":["Visit each candidate in ranked order. A successful attempt stops this loop.",{"foreach":"Take one item at a time from a Tcl list and repeat the commands for it.","c":"Candidate containing a pin, its setup slack and position.","$cands":"List of possible places to insert buffers."}],"227":["Stop trying pins once the attempt limit is reached.",{"if":"Run the next block only when the test is true.","break":"Leave the closest loop immediately.","$tries":"Number of pins tried on this path.","$max_tries":"Number of candidate pins allowed per path."}],"228":["Count this attempt.",{"incr":"Add one to the named variable.","tries":"Number of pins tried on this path."}],"229":["Take the pin name and slack from the candidate. The third item already did its job during sorting.",{"lassign":"Give successive list items to the variable names that follow.","$c":"Candidate containing a pin, its setup slack and position.","pn":"Pin name, for example U3/A.","s":"Setup slack at the current pin."}],"230":["Increase the running attempt number for the entire run.",{"incr":"Add one to the named variable.","idx":"Attempt number across all paths."}],"231":["Build a name prefix from the timestamp and attempt number. Each buffer gets another number at the end.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","prefix":"First part of the name shared by buffers in this attempt.","${tag}":"Date and time used in names. Braces mark where the variable name ends.","$idx":"Attempt number across all paths."}],"233":["Enter this block when -dry_run was supplied.",{"if":"Run the next block only when the test is true.","$dry":"Flag set to 1 when the user requests planning only."}],"234":["Repeat once per buffer. The loop number i becomes the last part of each new name.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","for":"Start a counter, test whether to keep going, and change the counter after each trip.","i":"Buffer number within one attempt.","$i":"Buffer number within one attempt.","$nbuf":"Number of buffers requested for this path.","incr":"Add one to the named variable."}],"235":["Write an insertion command into the ECO file. The backslashes protect the square brackets so get_pins runs later when someone executes the file. The braces around the pin name keep it together.",{"puts":"Write a line of text to the given file handle.","$eco_fh":"Handle for writing insertion commands.","insert_buffer":"When the saved command runs later, ask the tool to add a cell that delays a signal while keeping its logic value.","get_pins":"When the saved command runs later, ask the timing tool to find pins. A pin is a connection on a cell.","$pn":"Pin name, for example U3/A.","$lib":"Type of buffer from the cell library.","-new_net_names":"Give the new wire the following name.","${prefix}":"First part of the name shared by buffers in this attempt. Braces mark where the variable name ends.","$i":"Buffer number within one attempt.","-new_cell_names":"Give the new buffer cell the following name."}],"236":["Save the matching removal command in the undo list. Only the text is saved here.",{"lappend":"Add one or more new items to the end of a named list.","revert":"List of commands to undo recorded changes.","remove_buffer":"When the saved command runs later, ask the tool to undo a buffer insertion.","get_cells":"When the saved command runs later, find cells in the loaded design by name.","-hierarchical":"Also look inside nested blocks of the design.","${prefix}":"First part of the name shared by buffers in this attempt. Braces mark where the variable name ends.","$i":"Buffer number within one attempt."}],"238":["Remember this planned pin and its buffer count. Later paths sharing the pin can now be marked covered.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","done":"Array that remembers a buffer count for each chosen pin.","$pn":"Pin name, for example U3/A.","$nbuf":"Number of buffers requested for this path."}],"239":["Count one planned path. Two planned buffers on one path still count as one plan.",{"incr":"Add one to the named variable.","cnt":"Array of counts, one entry for each outcome.","planned":"A path selected in a dry run."}],"240":["Call _hdf_csv to write a planned row with the selected pin's original setup slack and buffer count.",{"$csv_fh":"Handle for writing decisions as comma-separated values.","$slack":"Hold slack from the original report.","planned":"Status written to the CSV file. A path selected in a dry run.","$ep":"Endpoint pin, where the path ends.","$sp":"Startpoint name, where the signal begins.","$group":"Name of the timing group.","$pn":"Pin name, for example U3/A.","$s":"Setup slack at the current pin.","$nbuf":"Number of buffers requested for this path."}],"241":["Mark the plan as successful.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","ok":"Flag that becomes 1 on success."}],"242":["Exit the candidate loop. This skips the real insertion code and lands at line 273.",{"break":"Leave the closest loop immediately."}],"245":["Wait for all insertion attempts at this pin. The four returned values tell us whether insertion worked, which cells exist, their names and any error.",{"lassign":"Give successive list items to the variable names that follow.","$pn":"Pin name, for example U3/A.","$lib":"Type of buffer from the cell library.","$nbuf":"Number of buffers requested for this path.","$prefix":"First part of the name shared by buffers in this attempt.","good":"Flag returned by insertion, with 1 for success.","cells":"Collection of newly inserted cells.","names":"List of buffer names.","err":"Message explaining an insertion failure."}],"246":["If insertion failed, remember the error and try the next candidate. The helper attempts to remove any buffers it already collected for this attempt.",{"if":"Run the next block only when the test is true.","set":"Store the result in the variable named next. Use $ before a variable name to read its value.","$good":"Flag returned by insertion, with 1 for success.","note":"Explanation recorded for this decision.","$pn":"Pin name, for example U3/A.","$err":"Message explaining an insertion failure."}],"247":["Ask the timing tool to recalculate timing. catch returns a nonzero code if something goes wrong and stores the message in e.",{"if":"Run the next block only when the test is true.","catch":"Try the command in braces. Give 0 for normal completion and a nonzero code for an error or other interruption.","update_timing":"Recalculate timing after changing the design.","e":"Result or error from update_timing."}],"248":["On an update error, ask _hdf_remove to remove the just-inserted cells.",{"$cells":"Collection of newly inserted cells."}],"249":["Try to recalculate timing after removal. catch lets the script continue even if this second update fails.",{"catch":"Try the command in braces. Give 0 for normal completion and a nonzero code for an error or other interruption.","update_timing":"Recalculate timing after changing the design."}],"250":["Save the pin name and the original timing error in the note.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","note":"Explanation recorded for this decision.","$pn":"Pin name, for example U3/A.","$e":"Result or error from update_timing."}],"251":["Try the next candidate on this path.",{"continue":"Skip the rest of this turn through the loop and move to the next item."}],"253":["Check all the new buffers. The lowest slack on any of their pins becomes chk.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","chk":"Lowest setup slack on the newly inserted buffer pins.","$cells":"Collection of newly inserted cells."}],"254":["Call _hdf_wns again for the current worst setup slack.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","wns":"Current worst setup slack."}],"255":["Either failure is enough to undo the attempt. Equality passes both checks.",{"if":"Run the next block only when the test is true.","$chk":"Lowest setup slack on the newly inserted buffer pins.","$guard":"Lowest allowed setup slack after insertion.","$wns":"Current worst setup slack.","$wns0":"Worst setup slack before the first edit.","$tol":"Allowed drop in worst setup slack."}],"256":["Call _hdf_remove with the buffers from the rejected attempt.",{"$cells":"Collection of newly inserted cells."}],"257":["Try to refresh timing after undoing the change.",{"catch":"Try the command in braces. Give 0 for normal completion and a nonzero code for an error or other interruption.","update_timing":"Recalculate timing after changing the design."}],"258":["Count one rejection by the setup checks. An insertion error at line 246 or timing error at 247 takes a different route and skips this counter.",{"incr":"Add one to the named variable.","cnt":"Array of counts, one entry for each outcome.","reverted":"An attempt rejected by setup checks. Removal is not confirmed."}],"259":["Record the pin and both setup scores as the reason.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","note":"Explanation recorded for this decision.","$pn":"Pin name, for example U3/A.","$chk":"Lowest setup slack on the newly inserted buffer pins.","$wns":"Current worst setup slack."}],"260":["Try the next candidate pin.",{"continue":"Skip the rest of this turn through the loop and move to the next item."}],"262":["Visit each new buffer name.",{"foreach":"Take one item at a time from a Tcl list and repeat the commands for it.","nm":"Name for one new buffer.","$names":"List of buffer names."}],"263":["Write an insertion command that can recreate that buffer. The buffer is already in the current design.",{"puts":"Write a line of text to the given file handle.","$eco_fh":"Handle for writing insertion commands.","insert_buffer":"When the saved command runs later, ask the tool to add a cell that delays a signal while keeping its logic value.","get_pins":"When the saved command runs later, ask the timing tool to find pins. A pin is a connection on a cell.","$pn":"Pin name, for example U3/A.","$lib":"Type of buffer from the cell library.","-new_net_names":"Give the new wire the following name.","$nm":"Name for one new buffer.","-new_cell_names":"Give the new buffer cell the following name."}],"264":["Add its removal command to the undo list.",{"lappend":"Add one or more new items to the end of a named list.","revert":"List of commands to undo recorded changes.","remove_buffer":"When the saved command runs later, ask the tool to undo a buffer insertion.","get_cells":"When the saved command runs later, find cells in the loaded design by name.","-hierarchical":"Also look inside nested blocks of the design.","$nm":"Name for one new buffer."}],"266":["Push the pending ECO text out to the file now.",{"flush":"Send any text Tcl is still holding to the file now.","$eco_fh":"Handle for writing insertion commands."}],"267":["Remember the accepted pin and buffer count for later paths.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","done":"Array that remembers a buffer count for each chosen pin.","$pn":"Pin name, for example U3/A.","$nbuf":"Number of buffers requested for this path."}],"268":["Count one accepted path. The script calls this fixed even though the check above only measured setup.",{"incr":"Add one to the named variable.","cnt":"Array of counts, one entry for each outcome.","fixed":"An insertion accepted by the setup checks. Hold still needs a fresh check."}],"269":["Call _hdf_csv to write the CSV row. For fixed rows the pin_setup_slack column gets chk, the lowest setup slack on the new buffer pins. For planned rows it held the original candidate pin's slack.",{"$csv_fh":"Handle for writing decisions as comma-separated values.","$slack":"Hold slack from the original report.","fixed":"Status written to the CSV file. An insertion accepted by the setup checks. Hold still needs a fresh check.","$ep":"Endpoint pin, where the path ends.","$sp":"Startpoint name, where the signal begins.","$group":"Name of the timing group.","$pn":"Pin name, for example U3/A.","$chk":"Lowest setup slack on the newly inserted buffer pins.","$nbuf":"Number of buffers requested for this path.","$wns":"Current worst setup slack."}],"270":["Mark this path as successful.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","ok":"Flag that becomes 1 on success."}],"271":["Stop trying more locations for this path.",{"break":"Leave the closest loop immediately."}],"273":["If no candidate worked, enter the failure block.",{"if":"Run the next block only when the test is true.","$ok":"Flag that becomes 1 on success."}],"274":["Count one failed path.",{"incr":"Add one to the named variable.","cnt":"Array of counts, one entry for each outcome.","failed":"No attempt on this path succeeded."}],"275":["Write one failed row with the most recent note. Earlier attempts can have their notes overwritten.",{"$csv_fh":"Handle for writing decisions as comma-separated values.","$slack":"Hold slack from the original report.","failed":"Status written to the CSV file. No attempt on this path succeeded.","$ep":"Endpoint pin, where the path ends.","$sp":"Startpoint name, where the signal begins.","$group":"Name of the timing group.","$nbuf":"Number of buffers requested for this path.","$note":"Explanation recorded for this decision."}],"279":["Close the insertion command file.",{"close":"Finish using the file and release its handle.","$eco_fh":"Handle for writing insertion commands."}],"280":["Close the spreadsheet file.",{"close":"Finish using the file and release its handle.","$csv_fh":"Handle for writing decisions as comma-separated values."}],"281":["Open the undo file for writing.",{"set":"Store the result in the variable named next. Use $ before a variable name to read its value.","rev_fh":"Handle for writing removal commands.","open":"Open a file and give back a handle, a name Tcl uses to read or write it.","$rev_file":"Name of the file containing removal commands."}],"282":["Reverse the undo list and write each command on its own line. Like taking apart a stack of blocks, the last piece added comes off first.",{"foreach":"Take one item at a time from a Tcl list and repeat the commands for it.","l":"One line of text that removes a buffer.","lreverse":"Read the items in the opposite order.","$revert":"List of commands to undo recorded changes.","puts":"Write a line of text to the given file handle.","$rev_fh":"Handle for writing removal commands.","$l":"One line of text that removes a buffer."}],"283":["Close the undo file.",{"close":"Finish using the file and release its handle.","$rev_fh":"Handle for writing removal commands."}],"285":["Print a blank line for readability.",{"echo":"Print a message in the timing tool."}],"286":["Print the summary heading.",{"echo":"Print a message in the timing tool."}],"287":["Show the input report name.",{"echo":"Print a message in the timing tool.","$rpt":"Report filename."}],"288":["Show how many paths violated hold in the report and how many the loop visited.",{"echo":"Print a message in the timing tool.","llength":"Count the items in a list.","$viol":"List of failing paths paired with their slack.","$n_done":"Number of paths visited."}],"289":["Check whether this was a dry run.",{"if":"Run the next block only when the test is true.","$dry":"Flag set to 1 when the user requests planning only."}],"290":["For a dry run, print the number of planned paths.",{"echo":"Print a message in the timing tool.","$cnt":"Array of counts, one entry for each outcome."}],"291":["Otherwise, use the real-run summary.",{"else":"Take this branch when the preceding test is false."}],"292":["Print the number of paths whose buffer changes passed the script's setup tests.",{"echo":"Print a message in the timing tool.","$cnt":"Array of counts, one entry for each outcome."}],"293":["Print the number of attempts rejected by those tests. A path can have a rejection and then succeed on a later pin.",{"echo":"Print a message in the timing tool.","$cnt":"Array of counts, one entry for each outcome."}],"294":["Query the worst setup slack once more and print it next to the starting value.",{"echo":"Print a message in the timing tool.","$wns0":"Worst setup slack before the first edit."}],"296":["Print how many paths shared an already chosen pin.",{"echo":"Print a message in the timing tool.","$cnt":"Array of counts, one entry for each outcome."}],"297":["Print how many paths had no qualifying candidate.",{"echo":"Print a message in the timing tool.","$cnt":"Array of counts, one entry for each outcome."}],"298":["Print how many paths ran out of attempts without success.",{"echo":"Print a message in the timing tool.","$cnt":"Array of counts, one entry for each outcome."}],"299":["Count the saved removal commands. There is one per buffer, including planned buffers in dry runs.",{"echo":"Print a message in the timing tool.","llength":"Count the items in a list.","$revert":"List of commands to undo recorded changes."}],"300":["Print where to find the insertion commands.",{"echo":"Print a message in the timing tool.","$eco_file":"Name of the file containing insertion commands."}],"301":["Print where to find the undo commands.",{"echo":"Print a message in the timing tool.","$rev_file":"Name of the file containing removal commands."}],"302":["Print where to find the decisions spreadsheet.",{"echo":"Print a message in the timing tool.","$csv_file":"Name of the table of decisions."}],"303":["Print a line to mark the end of the summary.",{"echo":"Print a message in the timing tool."}],"304":["Send the caller a number. A dry run returns how many paths got plans. A real run returns how many paths got accepted changes. Two buffers on one accepted path return 1.",{"return":"End this procedure now and pass the result back to its caller.","expr":"Evaluate a calculation or comparison and give back the result.","$dry":"Flag set to 1 when the user requests planning only.","$cnt":"Array of counts, one entry for each outcome.","planned":"A path selected in a dry run.","fixed":"An insertion accepted by the setup checks. Hold still needs a fresh check."}],"307":["Register hold_div_fix with the timing tool. A backslash at the end of a Tcl line continues the same command on the next line.",{"define_proc_attributes":"Tell the timing tool how to recognize the options for a procedure."}],"308":["Supply the short description shown by the tool's help.",{}],"309":["Start the list of argument definitions used by line 123. Each entry names an argument, describes it, gives a display label and type, and says whether it is required.",{"-define_args":"Start the list of accepted arguments."}],"310":["Require one report filename, either plain text or gzip compressed.",{}],"311":["Allow a decimal number for the setup room required per buffer.",{"-min_setup_margin":"Setup time required for each requested buffer.","float":"A number that can include a decimal point."}],"312":["Allow a cell name to replace the default buffer.",{"-buffer":"Name of the buffer cell type to insert.","lib_cell":"The help text uses this label for the library cell name."}],"313":["Allow a decimal estimate of hold improvement per buffer.",{"-hold_per_buf":"Estimated hold improvement from one buffer. Zero selects one buffer per path.","float":"A number that can include a decimal point."}],"314":["Allow a whole number for the buffer cap.",{"-max_buf":"Upper limit on the calculated buffer count."}],"315":["Allow a decimal setup floor for newly inserted buffers.",{"-setup_guard":"Lowest acceptable setup slack on the new buffer pins.","float":"A number that can include a decimal point."}],"316":["Allow a decimal limit on the loss of worst setup slack.",{"-wns_tol":"How far the worst setup slack may fall from its starting value.","float":"A number that can include a decimal point."}],"317":["Allow a whole number for how many candidate pins to try.",{"-max_tries":"Maximum number of different pins to try on one path."}],"318":["Allow a whole number for how many violating paths to visit.",{"-max_paths":"Limit how many paths to consider."}],"319":["Allow a folder name for the files.",{"-out_dir":"Folder for the files written by this run.","dir":"The help text uses this label for a folder name."}],"320":["Allow a yes-or-no flag for planning the changes. Even a dry run writes files.",{"-dry_run":"Plan the changes and write files without editing the design.","boolean":"A yes or no setting."}],"323":["Define a procedure called tracer_stp. The report filename is required. The two arguments in inner braces have defaults of 20 and EXAMPLE_BUF.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","rpt":"Report filename.","margin_threshold":"Setup time required per buffer.","eco_buffer_cell":"Library name for the buffer type.","EXAMPLE_BUF":"An example buffer name used for teaching."}],"324":["The shortcut can change the design. It passes the report, margin and buffer type to hold_div_fix and returns its answer.",{"return":"End this procedure now and pass the result back to its caller.","$rpt":"Report filename.","-min_setup_margin":"Setup time required for each requested buffer.","$margin_threshold":"Setup time required per buffer.","-buffer":"Name of the buffer cell type to insert.","$eco_buffer_cell":"Library name for the buffer type."}],"327":["Define setupcheck with one input, the pin name.",{"proc":"Define a procedure. The next word gives its name. The inputs come next, followed by the commands to run when called.","pin":"Pin name, for example U3/A."}],"328":["If you call setupcheck U3/A, this line asks for the setup slack at U3/A and gives you the answer.",{"return":"End this procedure now and pass the result back to its caller.","$pin":"Pin name, for example U3/A."}]}, defs={"_hdf_open":1,"_hdf_opt":12,"_hdf_num":18,"_hdf_parse":24,"_hdf_setup_slack":58,"_hdf_is_candidate":66,"_hdf_wns":74,"_hdf_cells_min_slack":80,"_hdf_remove":91,"_hdf_insert":96,"_hdf_csv":117,"hold_div_fix":122,"tracer_stp":323,"setupcheck":327};
 const titles=['Read a Tcl call','Read the report','Count buffers','Choose a pin','Check the change'];
+const sections=Object.entries(defs).concat([['Argument definitions',307]]).sort((a,b)=>a[1]-b[1]);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const ex={rise:80,fall:65,hold:-35,gain:20,margin:20,wns:-10.6,chk:9};
 const initial={...ex};
 let lesson=1,step=0,serial=0,path=[];
 const chapter=n=>'#lesson-'+n;
+function gotoLine(n,caller=path[0]){return '#'+[n,...(caller?[caller,...path.slice(1)]:[])].join('/')}
 function markup(code,no){
   return code.split(/(\$\{?\w+\}?|[A-Za-z_]\w*)/g).map((w,j)=>{
     if(j%2===0)return esc(w);
     if(w[0]==='$')return '<span class="var">'+esc(w)+'</span>';
-    if(w==='pin_slack')return '<span class="cmd">pin_slack</span>';
+    if(Object.prototype.hasOwnProperty.call(defs,w)&&defs[w]!==no&&(w!=='hold_div_fix'||no===324))return '<a class="call" title="Open '+w+'" href="'+gotoLine(defs[w],no)+'">'+esc(w)+'</a>';
     if(/^(proc|set|if|return|foreach|expr|continue|lassign|lappend|lsort|dict|regexp|catch|incr|break|while|for|puts|else|upvar)$/.test(w))return '<span class="cmd">'+w+'</span>';
     return esc(w);
   }).join('')
 }
 function snippet(nums,focus){
- return '<div class="source">'+nums.map(n=>'<div data-line="'+n+'" class="'+(focus===n?'focus':'')+'"><small class="ln">'+n+'</small><span>'+markup(src[n],n)+'</span></div>').join('')+'</div>'
+  const indent=path.length?0:Math.min(...nums.filter(n=>src[n].trim()).map(n=>src[n].search(/\S/)),100);
+  return '<div class="source">'+nums.map(n=>'<div data-line="'+n+'" class="'+(focus===n?'focus':'')+'"><a class="ln" title="Explain line '+n+'" href="#'+n+(path.length?'/'+path.join('/'):'')+'">'+n+'</a><span>'+markup(src[n].slice(indent),n)+'</span></div>').join('')+'</div>'
 }
 const range=(a,b)=>Array.from({length:b-a+1},(_,j)=>a+j);
 const output=(name,k='Example result')=>'<div class="out"><div class="kind">'+k+'</div><div id="'+name+'" aria-live="polite"></div></div>';
@@ -102,46 +181,59 @@ function put(id,formula,why='',warn=false){
   if($(id))$(id).innerHTML='<span class="mono'+(warn?' warning':'')+'">'+esc(formula)+'</span>'+(why?'<p>'+esc(why)+'</p>':'')
 }
 function why(label,body){return '<details><summary>'+label+'</summary>'+body+'</details>'}
-function heading(title,lead){return '<div class="row"><div class="eyebrow">Lesson '+lesson+' of 5</div><button id="tryCode">✎ Practice Tcl ↓</button></div><h1>'+title+'</h1><p class="lead">'+lead+'</p>'}
+function heading(title,lead){return '<div class="eyebrow">Guide '+lesson+' of 5 <a href="#procedures">All 14 procedures →</a></div><h1>'+title+'</h1><p class="lead">'+lead+'</p>'}
 function stepper(){return '<div class="stepbar"><span id="stepname"></span><div class="tools"><button id="backstep">← Back</button><button class="primary" id="forward">Next step →</button></div></div>'}
 function first(){
- return heading('Read your first Tcl call','Explore chip timing through five short lessons. Type code in <strong>Practice Tcl</strong> at any time. The examples use fictional pins and simulated timing readings.')+
- '<h2>How much time is left?</h2><p>A pin is a connection on a circuit element. For pin <code>U3/A</code>, we want to know how much later a signal could arrive and still meet its deadline. This spare time is called <strong>setup slack</strong>.</p>'+
- cell([8,9],output('answer','Result in picoseconds'))+
- '<p><code>set pn U3/A</code> stores a pin name. <code>$pn</code> reads it back. Tcl runs <code>pin_slack</code> inside the square brackets first and stores the answer in <code>s</code>.</p>'+
- '<h2>Follow the call</h2><p>A procedure is a named group of commands. Change either timing reading, then use <strong>Next step</strong> to follow the highlighted line.</p>'+
- cell(range(1,7),inputs([['rise','Rise slack (ps)'],['fall','Fall slack (ps)']])+stepper()+output('trace','What Tcl knows now'),'pin_slack',1)+
- why('Why use the lower reading?', '<p>Both transitions have to meet the deadline. If a rise has 80 picoseconds to spare and a fall has 65, an extra 70 would make the fall 5 picoseconds late.</p>')
+ return heading('What goes into s?', 'A pin is a connection on a circuit element called a cell. For pin <code>U3/A</code>, we want to know how much later the signal could arrive and still meet its deadline. That spare time is called <strong>setup slack</strong>.')+
+ '<p class="sample">The pins and timings are examples. This page reads no reports and runs no Tcl.</p>'+
+ cell([207],output('answer','Example · pn = U3/A'))+
+ '<p><code>set s</code> stores the answer under the name <code>s</code>. Tcl first runs the command in square brackets. <code>$pn</code> reads the pin name we already have.</p>'+
+ '<h2>Follow the call</h2><p>A procedure is a named group of commands. Change either reading in picoseconds (ps), then use <strong>Next step</strong> to see where the answer comes from.</p>'+
+ cell(range(58,64),inputs([['rise','Rise slack (ps)'],['fall','Fall slack (ps)']])+stepper()+output('trace','What Tcl knows now'),'_hdf_setup_slack',58)+
+ why('Why take the smaller number?', '<p>Both transitions have to meet the deadline. If a rise has 80 ps to spare and a fall has 65 ps, an extra 70 ps would make the fall 5 ps late.</p>')+
+ why('What does <code>_hdf_num</code> do inside lines 61 and 62?',snippet(range(18,22))+'<p>A numeric reading passes through unchanged. Empty, infinite or unrecognized text becomes one billion. That placeholder can make a pin with missing readings look unusually good. If the pin itself is missing, line 60 returns empty text before either reading is requested.</p>')+
+ '<p class="muted">With a rise of 30 ps and a fall of 65 ps, the rise limits the delay to 30 ps.</p>'
 }
 function second(){
- return heading('Read a timing report','A hold check asks whether data arrives too early. A negative hold slack means the check failed. Look for the names of the pins that the signal passes through.')+
- '<pre class="example">Startpoint: START\nEndpoint: END\n  START/Q (DFF)\n  U1/A (INV)\n  U2/A (BUF)\n  U3/A (BUF)\n  END/D (DFF)\n  slack (VIOLATED) -35</pre>'+
- '<h2>Separate the pin from its cell type</h2>'+cell(range(10,12),output('pair','One pin row'))+
- '<p>The pattern inside <code>regexp</code> captures two pieces of text. <code>pin</code> receives the name and <code>kind</code> receives the text in parentheses. <code>list</code> keeps both together.</p>'+
- '<h2>Store the hold slack</h2>'+cell([13,14],output('record','One example path'))+
- '<p>A dictionary stores values under labels. The example uses the last report row to make a dictionary by hand. <code>dict get</code> retrieves the number under the label <code>slack</code>.</p>'
+ return heading('How does a report become a path?', 'Hold timing checks whether new data arrives too early. Here it arrives '+fmt(-ex.hold)+' ps too early. The report also lists the pins the signal travels through.')+
+ '<h2>A shortened hold report</h2><pre class="example">Startpoint: START\nEndpoint: END\nPath Group: CLK\n  START/Q (DFF)\n  U1/A (INV)\n  U2/A (BUF)\n  U3/A (BUF)\n  END/D (DFF)\n  data arrival time 105\n  slack (VIOLATED) '+fmt(ex.hold)+'</pre>'+
+ '<h2>Collect one pin at a time</h2>'+
+ cell(range(49,52),output('pair','Example row · U3/A (BUF)'))+
+ '<p><code>regexp</code> finds two pieces of text. The first is the pin name. The second, inside parentheses, is the cell type. <code>list</code> keeps them together and <code>lappend</code> adds the pair to the path. A row labelled <code>net</code> describes a wire, so the loop skips it.</p>'+
+ '<h2>Save the finished path</h2>'+cell(range(41,43),output('record','One record'))+
+ '<p>The slack row ends a path. <code>lrange</code> starts at index 1, so it drops the first pair, START/Q. The remaining entries stay in report order. <code>dict create</code> groups the data under labels such as <code>slack</code> and <code>pins</code>.</p>'+
+ why('How does the main procedure read this record?',snippet(range(145,149))+'<p>First <code>_hdf_parse</code> opens the report through <code>_hdf_open</code>. It returns a list of records. The loop names each record <code>p</code>, looks up its slack and keeps numeric violations. Here <code>s</code> means hold slack. Later line 207 reuses the name for setup slack.</p>')
 }
 function third(){
- return heading('How many buffers do we need?', 'A buffer delays the signal. This can help when data arrives too early, but it also reduces setup slack. Start with the sample violation or change the value below.')+
- '<h2>Estimate a buffer count</h2>'+cell(range(15,19),inputs([['hold','Hold slack (ps)'],['gain','Hold gain per buffer (ps)']])+output('count'))+
- '<p><code>abs</code> gives the size of the violation. Divide that by the estimated improvement per buffer. <code>ceil</code> rounds up because a circuit can only have a whole number of buffers. Here the limit is four.</p>'+
- '<h2>Reserve enough setup slack</h2>'+cell([20],inputs([['margin','Setup required per buffer (ps)']])+output('need'))+
- '<p>Hold gain estimates how much a buffer helps. The setup margin tells us how much room to reserve. These are separate estimates.</p>'
+ return heading('How many buffers does the path need?', 'A buffer delays a signal. That can help a hold violation, but it also uses up setup slack. The script makes two separate estimates.')+
+ '<h2>Estimate the buffer count</h2>'+cell(range(190,195),inputs([['hold','Hold slack (ps)'],['gain','Hold gain per buffer (ps)']])+output('count'))+
+ '<p>Use the size of the violation. Divide by the estimated improvement from one buffer. <code>ceil</code> rounds up because we can only insert whole buffers. This example uses the default limit of four.</p>'+
+ '<h2>Work out the required setup slack</h2>'+cell([196],inputs([['margin','Setup required per buffer (ps)']])+output('need'))+
+ '<p>Hold gain estimates how much a buffer helps. The setup requirement tells the script how much time to reserve. Change either one to see which result moves.</p>'+
+ why('Why does the shortcut ask for only one buffer?',snippet([324,127])+'<p><code>tracer_stp</code> leaves out <code>-hold_per_buf</code>. Line 127 then uses zero. With that setting, line 191 skips the calculation and keeps the initial count of one. The shortcut can edit the design.</p>')+
+ why('How does <code>_hdf_opt</code> get the default?',snippet(range(12,16))+'<p>Line 127 passes the array name <code>o</code>, an option name and a default. <code>upvar 1</code> lets the helper read the caller’s settings. If the entry exists, it returns that value. Otherwise it returns the default.</p>')
 }
+
 function fourth(){
- return heading('Which pin should get the buffers?', 'Compare three data input pins. A candidate needs enough setup slack to accommodate all the estimated buffers.')+
- '<h2>Collect the choices</h2>'+cell(range(21,27),inputs([['rise','U3/A rise (ps)'],['fall','U3/A fall (ps)']])+output('candidates','Example pins'))+
- '<p><code>foreach</code> visits one pin at a time. If the pin has enough time, <code>lappend</code> adds its name and slack to the list of choices.</p>'+
- '<h2>Pick the largest margin</h2>'+cell([28,29],output('winner'))+
- '<p>The pin name is at position 0 and slack is at position 1. <code>lreverse</code> puts the later pins first. Sorting by slack keeps that order when two readings tie.</p>'
+ return heading('Which pin should get the buffers?', 'Follow the same path through three internal pins. The script first checks whether each pin is usable, then compares its setup slack with the amount you calculated.')+
+ '<h2>Keep the pins with enough time</h2>'+cell(range(205,209),inputs([['rise','U3/A rise (ps)'],['fall','U3/A fall (ps)']])+output('candidates','Example · all three are data inputs'))+
+ '<p><code>continue</code> skips the current pin. A pin with exactly the required slack passes. The position in <code>pos</code> tells us how far along the path this pin appears.</p>'+
+ '<h2>Choose between the survivors</h2>'+cell([215],output('winner'))+
+ '<p>Each candidate lists its pin, slack and position in that order. Tcl starts counting at zero. The inner sort puts later positions first. The outer sort puts greater slack first and keeps the previous order when slack ties.</p>'+
+ why('Why is END/D absent?',snippet(range(211,214))+'<p>The endpoint is a fallback only when there are no eligible internal pins. The script counts internal pins before testing their slack. Even if all three have too little slack, it skips the endpoint in this example.</p>')+
+ why('Which pins are eligible?',snippet(range(66,72))+'<p>The timing tool must find the pin, its direction must be input, and its clock flag must not be true. A return value of 1 lets the caller proceed to the setup reading.</p>')
 }
 function fifth(){
- return heading('Keep the change or try again?', 'A real flow would update timing after inserting buffers. Here you can try possible timing results without a design database.')+
+ return heading('Keep the change or try again?', 'A dry run only writes a plan. In a real run the script would insert buffers, refresh timing and check the result. Try a simulated insertion below.')+
  '<div id="planned" class="example"></div>'+
- '<h2>Check two limits</h2><p>Worst negative slack (WNS) is our worst setup result. Suppose it started at −10 ps. We allow it to drop by 0.5 ps. The new buffer pins must each have at least 0 ps of setup slack.</p>'+
- cell(range(30,37),inputs([['chk','Lowest new pin slack (ps)'],['wns','Current WNS (ps)']])+output('verdict','Decision for this attempt'))+
- '<p>The two vertical bars mean “or”. Either failed test triggers a retry. Try entering −10.5 and then −10.6 for the current WNS. What changes?</p>'+
- why('Does this mean hold timing is fixed?','<p>No. These checks protect setup timing. A fresh hold check is necessary to find out whether the original violation cleared.</p>')
+ '<h2>Ask the tool to insert buffers</h2>'+cell(range(245,247),output('insert','Illustrative result'))+
+ '<p><code>lassign</code> unpacks four answers. They tell us whether insertion worked, which cells were created, what they are called and what went wrong. Only a successful insertion and timing update reach the next check.</p>'+
+ why('What if insertion fails partway through?',snippet(range(99,104))+'<p>The helper tries to remove cells already collected in this attempt. It returns 0 as the first result. Line 246 then saves the error and moves to the next pin. Cleanup errors are caught, so removal needs verification.</p>')+
+ '<h2>Check two setup limits</h2><p>Suppose the worst setup slack (WNS) started at −10 ps. The allowed drop is 0.5 ps. The new buffer pins must each have at least 0 ps of setup slack.</p>'+
+ cell(range(253,260),inputs([['chk','Lowest new pin slack (ps)'],['wns','Current WNS (ps)']])+output('verdict','Decision for this attempt'))+
+ '<p>The first comparison protects the new buffers. The second limits the loss across the design. Either failure triggers an undo attempt. Try setting WNS to −10.5 and then −10.6.</p>'+
+ why('Where do the two readings come from?',snippet(range(80,89))+'<p>The outer loop visits each new cell. The inner loop visits all its pins. Each call to <code>_hdf_setup_slack</code> returns the lower of two readings. The smallest across all pins becomes <code>chk</code>. Separately, <code>_hdf_wns</code> queries the worst setup path in the active session.</p>')+
+ '<p><strong>One check remains.</strong> A row marked <code>fixed</code> means the edit passed these setup tests. Run a fresh hold check to find out whether the original hold violation cleared.</p>'
 }
 function fmt(x){return Number.isFinite(x)?String(Number(x.toPrecision(12))):'out of range'}
 function calc(){
@@ -153,20 +245,20 @@ function calc(){
  return {slack,raw,count,need,pins,ranked}
 }
 function update(){
- if(refreshPractice)refreshPractice();
+
  const {rise,fall,hold,gain,margin,chk,wns}=ex;
  const {slack,raw,count,need,pins,ranked}=calc();
  const r=fmt(rise),f=fmt(fall),s=fmt(slack),b=count===1?'1 buffer':count+' buffers';
  if(lesson===1){
    put('answer','set s '+s, (slack<0?'There is already a setup violation of '+fmt(-slack)+' ps.':s+' ps of setup slack remains.')+' '+(rise===fall?'Both readings are equal.':(rise<fall?'Rise':'Fall')+' is the limiting transition.'));
    const steps=[
-    [1,'pin = U3/A','The procedure receives the value of pn. The name for that value inside the procedure is pin.'],
-    [2,'match = collection containing U3/A','The simulated timing tool finds the pin object by name.'],
-    [3,'!1   →   false','We found one pin. With no match, the procedure would stop here and return empty text.'],
-    [4,'set rising '+r,'A rise is a signal changing from 0 to 1. Read its setup slack.'],
-    [5,'set falling '+f,'A fall is a change from 1 to 0. This transition can have a different deadline.'],
-    [6,'min('+r+', '+f+')   →   return '+s,'Both transitions must fit, so the smaller slack controls the decision.'],
-    [9,'set s [pin_slack U3/A]   →   set s '+s,'Return to the caller. The variable s now holds '+s+'.']
+    [58,'pin = U3/A','Line 207 calls this procedure with the value of pn. Inside the procedure, the input is named pin. It holds U3/A.'],
+    [59,'p = collection containing U3/A','get_pins looks up the text U3/A in the design. We need the actual pin object to read its timing.'],
+    [60,'1 == 0   →   false','One pin was found, so the early return is skipped. An empty search would end this call here.'],
+    [61,'get_attribute → '+r+'    →    _hdf_num '+r+'    →    set r '+r,'A rise is a signal changing from 0 to 1. The inner command reads its slack. The helper checks the number before Tcl stores it.'],
+    [62,'get_attribute → '+f+'    →    _hdf_num '+f+'    →    set f '+f,'A fall is a change from 1 to 0. We need both readings because either change can miss its deadline.'],
+    [63,'min('+r+', '+f+')   →   return '+s,'The smaller reading controls how much delay the pin can tolerate. Return sends this value back to the waiting command.'],
+    [207,'set s [_hdf_setup_slack U3/A]   →   set s '+s,'Back in the caller, s now holds '+s+'. Line 208 compares it with the required setup time.']
    ];
    let [n,a,desc]=steps[step];
    document.querySelectorAll('[data-line]').forEach(node=>node.classList.toggle('focus',Number(node.dataset.line)===n));
@@ -174,8 +266,8 @@ function update(){
    $('backstep').disabled=step===0;$('forward').textContent=step===6?'Start over':'Next step →';
    put('trace',a,desc)
  }else if(lesson===2){
-   put('pair','pin = U3/A     kind = BUF     →     U3/A BUF');
-   put('record','slack   −35 ps\nstatus  VIOLATED\npins    U1/A → U2/A → U3/A → END/D')
+   put('pair','pin = U3/A     ref = BUF     →     {U3/A BUF}');
+   put('record','slack   '+fmt(hold)+' ps\nstatus  VIOLATED\npins    U1/A → U2/A → U3/A → END/D')
  }else if(lesson===3){
    put('count',gain===0?'No estimate supplied → 1 buffer':fmt(-hold)+' ÷ '+fmt(gain)+' = '+fmt(-hold/gain)+'   →   '+b,raw>4?'Rounded up, the estimate needs '+fmt(raw)+' buffers. The default limit caps this at four.':gain===0?'Zero turns the estimate off. The starting count stays at one.':'The estimate uses the hold violation from the report.');
    put('need',fmt(margin)+' ps × '+count+' = '+fmt(need)+' ps','A candidate needs at least '+fmt(need)+' ps of setup slack before insertion.')
@@ -185,465 +277,158 @@ function update(){
  }else if(lesson===5){
    const pin=ranked.length?ranked[0][0]:null;
    $('planned').textContent=pin?'First attempt    '+b+' at '+pin:'No eligible pin. Change the inputs in lesson 3 or 4.';
+   put('insert',pin?'good = 1    cells → '+count+' object'+(count===1?'':'s')+'    names → '+count+' name'+(count===1?'':'s')+'    err = ""':'Insertion skipped',pin?'The example assumes the tool found the new buffers and refreshed timing successfully.':'The example stops before the attempt loop.');
    const bad=chk<0||wns< -10.5;
    const next=ranked[1]?'Try '+ranked[1][0]+' next.':'No candidate remains for this path.';
    put('verdict',!pin?'no_margin':fmt(chk)+' < 0   →   '+(chk<0)+(chk<0?'  (the WNS test is skipped)':'\n'+fmt(wns)+' < −10.5   →   '+(wns< -10.5)),!pin?'No timing check runs without an insertion.':bad?'Request removal of the buffers at '+pin+'. '+next:'Keep the change at '+pin+'. Record one accepted path.',bad&&!!pin)
  }
 }
 
-// The practice worker implements a small, local Tcl subset. Names and values
-// are kept in Maps. No code is evaluated as JavaScript or passed to a shell.
-function practiceWorker(){
- self.onmessage=({data:{code,helpers,pins}})=>{
- const procs=new Map(),top=new Map(),points=new Map(pins);
- let printed='',budget=24000,depth=0,current=1,outerLine=1;
- const fail=msg=>{throw new Error(msg)};
- const tick=()=>{if(--budget<0)fail('Too many steps. Check your loop condition.')};
- const limit=x=>{x=String(x);if(x.length>32768)fail('A value got too long. Try a smaller example.');return x};
- const read=(env,k)=>env.has(k)?env.get(k):fail('Unknown variable “'+k+'”. Set it first, for example: set '+k+' 10');
- const number=x=>String(x).trim()!==''&&Number.isFinite(Number(x))?Number(x):fail('Expected a number, got “'+x+'”.');
- const integer=x=>Number.isInteger(number(x))?Number(x):fail('Expected a whole number, got “'+x+'”.');
- function truth(x){
-   if(/^(yes|true|on)$/i.test(x))return true;
-   if(/^(no|false|off)$/i.test(x))return false;
-   return number(x)!==0
- }
- function quote(s){
-   if(s==='')return '{}';
-   if(!/[\s{}"$;\[\]\\]/.test(s))return s;
-   let d=0;
-   for(const c of s){if(c==='{')d++;if(c==='}')d--;if(d<0)break}
-   if(d===0&&!s.includes('\\'))return '{'+s+'}';
-   return s.replace(/[\s{}"$;\[\]\\]/g,c=>c==='\n'?'\\n':'\\'+c)
- }
- const joinList=a=>limit(a.map(quote).join(' '));
- function escapeChar(s){
-   const c=s.text[s.i++];return c==='n'?'\n':c==='t'?'\t':c==='r'?'\r':c===undefined?'\\':c
- }
- function braced(s){
-   const a=++s.i;let d=1;
-   while(s.i<s.text.length){
-     const c=s.text[s.i++];
-     if(c==='\\'){s.i++;continue}
-     if(c==='{')d++;
-     if(c==='}'&&!--d)return s.text.slice(a,s.i-1)
-   }
-   fail('Missing closing brace }. Check the group that starts with {.')
- }
- function variable(s,env,run){
-   s.i++;
-   if(s.text[s.i]==='{'){let k=braced(s);return run?read(env,k):''}
-   const m=/^\w+/.exec(s.text.slice(s.i));if(!m)return '$';
-   s.i+=m[0].length;return run?read(env,m[0]):''
- }
- function word(s,env,mode='script',run=true){
-   const t=s.text;let value='',quoted=t[s.i]==='"',group=t[s.i]==='{';
-   if(group)value=braced(s);
-   else{
-     if(quoted)s.i++;
-     let closed=!quoted;
-     while(s.i<t.length){
-       const c=t[s.i];
-       if(quoted&&c==='"'){s.i++;closed=true;break}
-       if(!quoted&&(/\s/.test(c)||(mode==='script'&&(c===';'||(s.inner&&c===']')))))break;
-       if(c==='\\'){s.i++;value+=escapeChar(s)}
-       else if(c==='$'&&mode!=='list')value+=variable(s,env,run);
-       else if(c==='['&&mode!=='list'){s.i++;value+=script(s,env,true,run)}
-       else{value+=c;s.i++}
-       if(value.length>32768)fail('Use a shorter word.')
-     }
-     if(!closed)fail('Missing closing double quote ".')
-   }
-   if((group||quoted)&&s.i<t.length&&mode!=='expr'&&!/\s/.test(t[s.i])&&!(mode==='script'&&(t[s.i]===';'||s.inner&&t[s.i]===']')))fail('Add a space after the closing '+(group?'brace.':'quote.'));
-   return value
- }
- function splitList(text){
-   const s={text,i:0};let a=[];
-   while(s.i<text.length){
-     if(/\s/.test(text[s.i])){s.i++;continue}
-     tick();a.push(word(s,null,'list'))
-   }
-   return a
- }
- function script(s,env,inner=false,run=true){
-   if(++depth>60)fail('Too many nested calls.');
-   const old=s.inner;s.inner=inner;
-   let result='';const t=s.text;
-   try{
-     while(s.i<t.length){
-       while(s.i<t.length&&/[\s;]/.test(t[s.i]))s.i++;
-       if(s.i>=t.length)break;
-       if(inner&&t[s.i]===']'){s.i++;return result}
-       if(t[s.i]==='#'){while(s.i<t.length&&t[s.i]!=='\n')s.i++;continue}
-       tick();
-       let a=[],line=1+t.slice(0,s.i).split('\n').length-1;
-       if(depth===1)outerLine=line;
-       current=line;
-       while(s.i<t.length){
-         let c=t[s.i];
-         if(c===';'||c==='\n'||inner&&c===']')break;
-         if(/\s/.test(c)){s.i++;continue}
-         a.push(word(s,env,'script',run))
-       }
-       if(run&&a.length){current=line;result=limit(command(a[0],a.slice(1),env))}
-     }
-     if(inner)fail('Missing closing bracket ]. Check the command inside [ ].');
-     return result
-   }finally{s.inner=old;depth--}
- }
- const run=(t,env)=>script({text:t.replace(/\\\n[ \t]*/g,' '),i:0},env);
- function expr(text,env){
-   const s={text,i:0};
-   const space=()=>{while(s.i<text.length&&/\s/.test(text[s.i]))s.i++};
-   const eat=c=>{space();if(text.startsWith(c,s.i)){s.i+=c.length;return true}return false};
-   const priority=new Map([['||',1],['&&',2],['eq',3],['ne',3],['==',3],['!=',3],['in',3],['ni',3],['<',4],['>',4],['<=',4],['>=',4],['+',5],['-',5],['*',6],['/',6],['%',6]]);
-   const funcs=new Map([['int',Math.trunc],['ceil',Math.ceil],['floor',Math.floor],['abs',Math.abs],['min',Math.min],['max',Math.max],['double',Number],['sqrt',Math.sqrt],['round',x=>Math.sign(x)*Math.round(Math.abs(x))]]);
-   const isInt=v=>/^[+-]?\d+$/.test(v);
-   const val=(v,flt=false)=>Number.isFinite(v)?(flt&&Number.isInteger(v)?v+'.0':String(v)):fail('The calculation is outside the supported numeric range.');
-   function atom(active){
-     tick();space();
-     if(eat('(')){let x=parse(0,active);if(!eat(')'))fail('Missing ) in the expression.');return x}
-     const c=text[s.i];
-     if(c==='!'||c==='-'||c==='+'){s.i++;let x=atom(active);return !active?'':c==='!'?String(+!truth(x)):val((c==='-'?-1:1)*number(x),!isInt(x))}
-     if(c==='$')return variable(s,env,active);
-     if(c==='['){s.i++;return script(s,env,true,active)}
-     if(c==='{'||c==='"')return word(s,env,'expr',active);
-     const m=/^(?:(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[a-zA-Z_]\w*)/.exec(text.slice(s.i));
-     if(!m)fail('Expected a value in the expression near “'+text.slice(s.i,s.i+18)+'”.');
-     const w=m[0];s.i+=w.length;
-     if(/^[0-9.]/.test(w))return w;
-     if(/^(yes|no|true|false|on|off)$/i.test(w))return w;
-     if(!eat('('))fail('Use $'+w+' to read a variable, or quote it as text.');
-     let a=[];if(!eat(')')){do{a.push(parse(0,active))}while(eat(','));if(!eat(')'))fail('Missing ) after '+w+'.')}
-     if(!active)return '';
-     if(!funcs.has(w))fail('Math function '+w+' is unavailable in this practice cell.');
-     if(!a.length||(!['min','max'].includes(w)&&a.length!==1))fail('Check the number of inputs to '+w+'.');
-     return val(funcs.get(w)(...a.map(number)),w==='double'||w==='ceil'||w==='floor'||w==='sqrt'||(['min','max','abs'].includes(w)&&a.some(x=>!isInt(x))))
-   }
-   function calc(op,a,b){
-     if(op==='eq'||op==='ne')return String(+((a===b)===(op==='eq')));
-     if(op==='in'||op==='ni')return String(+(splitList(b).includes(a)===(op==='in')));
-     if(op==='&&'||op==='||')return String(+truth(b));
-     let x=a,y=b;
-     if(a.trim()&&b.trim()&&Number.isFinite(Number(a))&&Number.isFinite(Number(b))){x=Number(a);y=Number(b)}
-     switch(op){
-       case '==':return String(+(x===y));case '!=':return String(+(x!==y));
-       case '<':return String(+(x<y));case '>':return String(+(x>y));
-       case '<=':return String(+(x<=y));case '>=':return String(+(x>=y))
-     }
-     x=number(a);y=number(b);const flt=!isInt(a)||!isInt(b);
-     if((op==='/'||op==='%')&&y===0)fail('Cannot divide by zero.');
-     if(op==='%')return val(integer(a)-Math.floor(x/y)*integer(b));
-     return val(op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:flt?x/y:Math.floor(x/y),flt)
-   }
-   function parse(min,active){
-     let a=atom(active);
-     while(true){
-       space();const m=/^(?:&&|\|\||[<>!=]=|eq\b|ne\b|in\b|ni\b|[<>+*\/%-])/.exec(text.slice(s.i));
-       if(!m||priority.get(m[0])<min)break;
-       const op=m[0];s.i+=op.length;
-       const skip=active&&(op==='&&'&&!truth(a)||op==='||'&&truth(a));
-       const b=parse(priority.get(op)+1,active&&!skip);
-       if(active)a=skip?(op==='&&'?'0':'1'):calc(op,a,b)
-     }
-     if(min===0&&eat('?')){
-       const yes=active&&truth(a),b=parse(0,yes);
-       if(!eat(':'))fail('A conditional expression needs : for the second choice.');
-       const c=parse(0,active&&!yes);a=yes?b:c
-     }
-     return a
-   }
-   let ans=parse(0,true);space();
-   if(s.i!==text.length)fail('Unexpected expression text “'+text.slice(s.i,s.i+25)+'”.');
-   return ans
- }
- class Flow{constructor(type,value=''){this.type=type;this.value=value}}
- function command(cmd,a,env){
-   const [x,y,z]=a;
-   const check=(min,max,usage)=>{if(a.length<min||a.length>max)fail('Try '+cmd+' '+usage+'.')};
-   const save=(k,v)=>{env.set(k,limit(v));return v};
-   if(procs.has(cmd)){
-     const [params,body]=procs.get(cmd),local=new Map();
-     let j=0;
-     for(const p of params){
-       const [k,def]=splitList(p);
-       if(k==='args'&&p===params[params.length-1]){local.set(k,joinList(a.slice(j)));j=a.length;break}
-       if(j>=a.length&&def===undefined)fail('Missing input '+k+' for '+cmd+'.');
-       local.set(k,j<a.length?a[j++]:def)
-     }
-     if(j<a.length)fail('Too many inputs for '+cmd+'.');
-     try{return run(body,local)}catch(e){if(e.type==='return')return e.value;throw e}
-   }
-   switch(cmd){
-    case 'set':check(1,2,'name value');return a.length===1?read(env,x):save(x,y);
-    case 'puts':case 'echo':{
-      const no=x==='-nonewline';check(no?2:1,no?2:1,'$variable');
-      printed=limit(printed+(no?y:x+'\n'));return ''
-    }
-    case 'expr':check(1,Infinity,'{formula}');return expr(a.join(' '),env);
-    case 'incr':check(1,2,'name ?amount?');return save(x,String(integer(env.has(x)?read(env,x):'0')+(y===undefined?1:integer(y))));
-    case 'append':return save(x,(env.get(x)||'')+a.slice(1).join(''));
-    case 'list':return joinList(a);
-    case 'llength':check(1,1,'$items');return String(splitList(x).length);
-    case 'lappend':check(1,Infinity,'name item');return save(x,joinList(splitList(env.get(x)||'').concat(a.slice(1))));
-    case 'lassign':{
-      check(2,Infinity,'$items name ...');const items=splitList(x);a.slice(1).forEach((k,i)=>save(k,items[i]||''));return joinList(items.slice(a.length-1))
-    }
-    case 'lreverse':check(1,1,'$items');return joinList(splitList(x).reverse());
-    case 'lrange':case 'lindex':{
-      check(cmd==='lrange'?3:2,cmd==='lrange'?3:Infinity,'$items index');
-      const pos=(k,len)=>/^end(-\d+)?$/.test(k)?len-1+Number(k.slice(3)):integer(k);
-      if(cmd==='lrange'){const items=splitList(x);return joinList(items.slice(Math.max(0,pos(y,items.length)),Math.max(0,pos(z,items.length)+1)))}
-      let ans=x;for(const key of a.slice(1)){const items=splitList(ans);ans=items[pos(key,items.length)]||''}return ans
-    }
-    case 'join':check(1,2,'$items ?separator?');return splitList(x).join(y===undefined?' ':y);
-    case 'lsort':{
-      check(1,Infinity,'?options? $items');let index,dir=1,num=false;
-      for(let i=0;i<a.length-1;i++){
-        if(a[i]==='-index')index=integer(a[++i]);
-        else if(a[i]==='-decreasing')dir=-1;
-        else if(a[i]==='-increasing')dir=1;
-        else if(['-real','-integer'].includes(a[i]))num=true;
-        else fail('Unsupported sort option '+a[i])
-      }
-      const items=splitList(a[a.length-1]).map(v=>{let key=index===undefined?v:splitList(v)[index];if(key===undefined)fail('Missing sort index '+index+'.');return [v,num?number(key):key]});
-      return joinList(items.sort((p,q)=>dir*(p[1]<q[1]?-1:p[1]>q[1]?1:0)).map(p=>p[0]))
-    }
-    case 'dict':{
-      check(1,Infinity,'create key value ... or dict get $record key');
-      const items=x==='create'?a.slice(1):splitList(y||'');if(items.length%2)fail('Each dictionary key needs a value.');
-      const map=new Map();for(let i=0;i<items.length;i+=2)map.set(items[i],items[i+1]);
-      if(x==='create')return joinList(Array.from(map).flat());
-      if(x==='exists')return map.has(z)?'1':'0';
-      if(x==='get'){if(!map.has(z))fail('No dictionary entry named '+z+'.');return map.get(z)}
-      fail('Try dict create or dict get.')
-    }
-    case 'regexp':{
-      check(2,Infinity,'{pattern} $line -> name ...');if(x.length>512)fail('Use a shorter pattern.');
-      const hit=new RegExp(x).exec(y);if(!hit)return '0';
-      a.slice(2).forEach((k,j)=>save(k,hit[j]||''));return '1'
-    }
-    case 'string':{
-      if(x==='is'){
-        const v=a[a.length-1];
-        if(y==='double')return String(+(v.trim()!==''&&Number.isFinite(Number(v))));
-        if(y==='true')return String(+/^(true|yes|1|on)$/i.test(v));
-        if(y==='integer')return String(+/^[+-]?\d+$/.test(v))
-      }
-      if(x==='length')return String(y.length);
-      if(x==='match'){
-        const pat=a[a.length-2].replace(/[.+^$(){}|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.');
-        return String(+new RegExp('^'+pat+'$',a.includes('-nocase')?'i':'').test(a[a.length-1]))
-      }
-      fail('Try string match or string is double -strict.')
-    }
-    case 'info':if(x==='exists')return env.has(y)?'1':'0';fail('Try info exists name.');
-    case 'proc':check(3,3,'name {inputs} {body}');procs.set(x,[splitList(y),z]);return '';
-    case 'return':check(0,1,'?value?');throw new Flow('return',x);
-    case 'break':case 'continue':throw new Flow(cmd);
-    case 'if':{
-      let i=0;
-      while(i<a.length){
-        if(a[i]==='else')return run(a[i+1]||'',env);
-        if(a[i]==='elseif')i++;
-        if(i===a.length-1)return run(a[i],env);
-        const test=a[i++];if(a[i]==='then')i++;
-        const body=a[i++];if(truth(expr(test,env)))return run(body,env)
-      }
-      return ''
-    }
-    case 'foreach':case 'for':case 'while':{
-      const each=cmd==='foreach',loop=cmd==='for',len=each?3:loop?4:2;
-      check(len,len,each?'name $items {body}':loop?'{start} {test} {next} {body}':'{test} {body}');
-      const items=each?splitList(y):[],names=each?splitList(x):[];let i=0;
-      if(loop)run(x,env);
-      while(each?i<items.length:truth(expr(loop?y:x,env))){
-        tick();if(each)for(const k of names)save(k,items[i++]||'');
-        try{run(a[len-1],env)}catch(e){if(e.type==='break')break;if(e.type!=='continue')throw e}
-        if(loop)run(z,env)
-      }
-      return ''
-    }
-    case 'get_pins':{const k=a[a.length-1];return points.has(k)?k:''}
-    case 'sizeof_collection':return String(splitList(x).length);
-    case 'get_attribute':{
-      let pin=points.get(a[a.length-2]);if(!pin)return '';
-      switch(a[a.length-1]){case 'max_rise_slack':return String(pin[0]);case 'max_fall_slack':return String(pin[1]);case 'direction':return 'in';case 'is_clock_pin':return 'false'}
-      fail('Try max_rise_slack or max_fall_slack.')
-    }
-    default:fail('Unknown or unsupported command “'+cmd+'”. Check the spelling or open “Available commands”.')
-   }
- }
- try{
-   run(helpers,top);
-   let value='';
-   try{value=run(code,top)}catch(e){if(e.type==='return')value=e.value;else throw e}
-   self.postMessage({printed,value,vars:Array.from(top).filter(([k])=>k!=='->').slice(0,25).map(([k,v])=>[k.slice(0,80),v.slice(0,300)])})
- }catch(e){self.postMessage({printed,error:e.message||('Use '+e.type+' inside a loop.'),line:outerLine})}
-}
-}
-
-const tasks=[
- {
-  title:'Read a pin’s slack',
-  prompt:'Type <code>set s [pin_slack $pn]</code> on the next line, then <code>puts $s</code> to print the result. Try replacing <code>U3/A</code> with <code>U1/A</code>.',
-  starter:'set pn U3/A\n',
-  answer:'set s [pin_slack $pn]\nputs $s',
-  hint:'A variable name on its own tells set where to write. A dollar sign reads the value back. The practice pins are U1/A, U2/A, U3/A and END/D.'
- },
- {
-  title:'Collect a pin and its cell type',
-  prompt:'Add a pair to <code>pins</code> using <code>lappend</code> and <code>list</code>. Print the resulting list. Then add a second pin.',
-  starter:'set pins {}\nset pin U3/A\nset ref BUF\n',
-  answer:'lappend pins [list $pin $ref]\nputs $pins',
-  hint:'Use list to keep the two values together. The first input to lappend is the name of the list variable, without a dollar sign.'
- },
- {
-  title:'Calculate the required slack',
-  prompt:'Multiply <code>thr</code> by <code>nbuf</code> using <code>expr</code>. Store the answer in <code>need</code> and print it. Try changing the hold violation to −55 ps.',
-  starter:'set slack -35\nset per_buf 20\nset thr 20\nset nbuf [expr {int(ceil(-$slack / double($per_buf)))}]\n',
-  answer:'set need [expr {$thr * $nbuf}]\nputs $need',
-  hint:'Use square brackets around expr and braces around the formula. This exercise assumes a positive hold gain and omits the four-buffer limit.'
- },
- {
-  title:'Choose the later pin on a tie',
-  prompt:'Use <code>lindex</code> twice to print the name of the first ranked pin. Try changing U2/A’s slack from 65 to 66 and run again.',
-  starter:'set cands {{U2/A 65 2} {U3/A 65 3}}\nset ranked [lsort -real -decreasing -index 1 [lsort -integer -decreasing -index 2 $cands]]\n',
-  answer:'set best [lindex $ranked 0]\nputs [lindex $best 0]',
-  hint:'Position 0 of ranked is the whole winning record. Position 0 of that record is the pin name.'
- },
- {
-  title:'Decide whether to retry',
-  prompt:'Write an <code>if</code> that prints <code>retry</code> if either check fails, or <code>keep</code> otherwise. Change <code>wns</code> to −10.5 and test the boundary.',
-  starter:'set chk 9\nset guard 0\nset wns0 -10\nset tol 0.5\nset wns -10.6\n',
-  answer:'if {$chk < $guard || $wns < $wns0 - $tol} {\n    puts retry\n} else {\n    puts keep\n}',
-  hint:'Use || to mean either comparison can trigger a retry. The strict < comparison allows equality.'
- }
+const notes=[
+[1,'Open a report','The filename tells this procedure which way to open the file. For hold.rpt.gz the channel unpacks gzip data as it reads. For hold.rpt the channel reads ordinary text. Both branches return an open file handle that the parser can pass to gets.'],
+[12,'Read an option','The helper receives the name of an array, an option key and a fallback. The command upvar 1 lets it look inside its caller’s array. A supplied zero counts as present. Only a missing entry uses the fallback.'],
+[18,'Check a timing value','A reading such as 65 passes through unchanged. An empty, infinite or unrecognized reading becomes one billion. This makes a missing reading lose a minimum comparison to a real value, but two missing readings can look like excellent slack.'],
+[24,'Start reading','Open the report and collect completed paths in a list. The variable “in” is 1 while the parser is inside a path. A blank line has length zero, so the loop continues until gets returns −1.'],
+[29,'Recognize a new path','The pattern captures the first word after Startpoint. Clear the old pin list and labels so that each record describes just one path. Continue jumps to the next input line.'],
+[38,'Read the two labels','Outside a path, skip unrelated lines. Inside a path, capture the endpoint and timing group. For example, Path Group: CLK stores CLK in group.'],
+[41,'Finish a record','For slack (VIOLATED) -35, the captures are VIOLATED and -35. The list starts at index 0, so starting at 1 drops the first pair unconditionally. Append a dictionary to the path list before reading the next path.'],
+[47,'Collect the data pins','For U3/A (BUF), the captures become U3/A and BUF. Ignore rows marked net. Stop adding pins at data arrival time. The earlier slack test can still finish this path after capture clock rows have been skipped.'],
+[54,'Return the paths','The caller receives a list of complete path records. A partial path without a slack row never entered the list. The file handle is no longer needed.'],
+[58,'Read the smaller slack','The caller supplies a name such as U3/A. The timing tool finds the pin, then reads both rising and falling setup slack. If the readings are 80 and 65, only 65 ps is available to both transitions. A missing pin returns empty text.'],
+[66,'Check pin eligibility','The caller needs a receiving pin on the data path. Return 0 as soon as a pin is absent, is not an input or is marked as a clock pin. A 1 means the caller can check its margin next.'],
+[74,'Find the worst setup path','Ask for one maximum-delay path in the active session. A normal result supplies its slack. A failed query or empty result gives a placeholder of one billion. Verify that the baseline is real before trusting any later comparison.'],
+[80,'Check all new buffer pins','The outer loop takes one new buffer at a time. The inner loop reads every pin on that buffer. Keep the smallest nonempty value across both loops. If the readings are 18, 15, 19 and 9, the result is 9.'],
+[91,'Try to undo an insertion','Skip an empty collection. Otherwise ask the timing tool to remove the cells. Catch prevents the error from stopping the caller, so this call alone cannot prove the cleanup succeeded.'],
+[96,'Insert one buffer at a time','For two buffers, the loop adds _1 and _2 to the same prefix. Either a command error or the result 0 triggers a cleanup attempt. The four returned fields tell the caller what happened.'],
+[105,'Find the new object','First look for the requested cell name. If that fails, use the tool result as a second way to find it. A cell that was created but never found is missing from the cleanup collection.'],
+[111,'Return objects and names','Keep the design objects for timing checks and the text names for the command files. A successful call returns 1, the collection, the list of names and empty error text.'],
+[117,'Write one CSV row','The first input is an open file handle. Join the nine remaining fields with commas and write one row. Commas in the note become semicolons so they do not create extra columns.'],
+[122,'Read the command options','The timing tool turns the argument list into an array named o. Each call to the option helper chooses the value supplied by the user or a default. The report name is required.'],
+[129,'Set the limits','The guard is the minimum setup slack allowed on any new buffer pin. The tolerance limits how much worse setup can become across the design. A timestamp makes related output files easy to recognize.'],
+[137,'Check the files','An unreadable report ends the run with zero. Otherwise create the output directory if it does not already exist.'],
+[143,'Sort the violations','Read all complete path records. Keep numeric violations and pair each record with its slack. Numeric sorting puts −35 before −12 so the larger violation is processed first.'],
+[155,'Prepare the output','The engineering change order (ECO) file records how to add buffers. The revert file will record how to remove them. The CSV explains one decision per processed path. Even a dry run writes files.'],
+[162,'Remember the starting point','In an insertion run, measure the original worst negative setup slack (WNS) once. Keep this baseline for every attempt. In a dry run, skip the query. Initialize the counters, the chosen-pin table and the undo list.'],
+[171,'Unpack the next path','Read the slack and the record as two values. The last pin pair supplies the endpoint pin name. A positive path limit stops this loop early.'],
+[180,'Check for a shared pin','A pin that appears in done already has a planned or accepted change. Mark this path covered and move on. It still needs a fresh hold check.'],
+[190,'Count buffers','With a positive gain estimate, divide the size of the violation by the gain, round up, then apply the cap. Otherwise keep one buffer. Multiply the count by the per-buffer setup requirement.'],
+[198,'Filter internal pins','Check each internal data input. Count it before the margin test. Save the name, setup slack and position of every passing candidate.'],
+[211,'Consider the endpoint and sort','Only try the endpoint when there were no eligible internal pins. Sort by descending slack, breaking ties in favor of a later position.'],
+[217,'Handle an empty list','With no candidate, write no_margin and skip the path. This can also mean there was no eligible pin.'],
+[223,'Start a candidate attempt','Each pin tried counts once. The per-path counter limits retries. A separate counter keeps the generated names distinct throughout the run.'],
+[233,'Write a plan','In a dry run the escaped brackets preserve commands for later. Record the planned pin and stop looking for another candidate. No insertion occurs here.'],
+[245,'Insert and refresh timing','Unpack the success flag, objects, names and error message. A failed insertion moves to the next pin. If timing cannot be updated, request removal and retry.'],
+[253,'Protect setup timing','Reject the change if a new buffer pin falls below the guard or the worst setup slack drops too far. The baseline is the original measurement. A rejected attempt can be followed by a successful one.'],
+[262,'Keep an accepted change','Write one insertion and one removal command per buffer. Record the chosen pin and count the path once. The fixed status means these setup checks passed.'],
+[273,'Record the last failure','If none of the attempts worked, write the latest failure reason. The outer loop then advances to the next violating path.'],
+[279,'Finish the output files','Write undo commands in reverse order so the last inserted buffer comes off first. Close the channels after writing.'],
+[285,'Summarize the run','A dry run counts plans. An insertion run also reports rejected attempts and the change in worst setup slack. Those attempts and accepted paths count different things.'],
+[296,'Report file locations','The length of the undo list gives the recorded buffer count. The messages tell you where to find the three output files.'],
+[304,'Return one count','Return the number of paths planned or accepted. A single path using two buffers contributes one.'],
+[307,'Register the arguments','The timing tool uses these declarations to parse command options. Each entry supplies a name, help text, display label, type and whether it is required.'],
+[323,'Call the main procedure','This shortcut supplies a report, margin and buffer type. It omits the dry-run flag and can edit a loaded design. It also omits the gain estimate, so the main procedure requests one buffer per path.'],
+[327,'Check a single pin','For setupcheck U3/A, the pin name goes into the setup helper. If rise is 80 and fall is 65, this shortcut passes 65 straight back to its caller.']
 ];
-const helperText=src.slice(1,8).join('\n');
-const drafts=new Map(),runs=new Map(),undoCode=new Map();
-const draftKey=n=>'timing-lab:practice:v1:'+location.pathname+':'+n;
-let activeWorker=null;
-function stopRun(){if(activeWorker){activeWorker();activeWorker=null}}
-function practice(){
- const task=tasks[lesson-1];
- return '<section id="practice"><div class="row"><h2>Try it yourself</h2><a class="muted" href="#lesson-'+lesson+'" id="readAgain">Back to lesson ↑</a></div>'+
- '<div class="cell lab"><div class="cellhead"><b>Practice ['+lesson+']</b><span>Editable Tcl</span></div>'+
- '<div class="task"><strong>'+esc(task.title)+'</strong><p>'+task.prompt+'</p></div>'+
- '<div class="editor"><pre id="gutter" aria-hidden="true"></pre><textarea id="scratch" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Editable Tcl practice code" wrap="off" maxlength="16000" rows="'+Math.max(5,task.starter.split('\n').length+3)+'"></textarea></div>'+
- '<div class="runbar"><div class="tools"><button id="execute" class="primary">▶ Run code</button><span class="shortcut">Shift + Enter</span></div><div class="tools"><button id="restore" hidden>Undo reset</button><button id="restart">Reset code</button><button id="download">Save .tcl</button></div></div>'+
- '<div id="results" class="out" role="status" aria-live="polite"></div></div>'+
- '<div class="row"><small id="draftStatus"></small><span class="muted">Each run starts fresh.</span></div>'+
- why('Hint','<p>'+esc(task.hint)+'</p>')+
- why('Show a worked example','<pre class="solution">'+esc(task.starter+task.answer)+'</pre><button id="copyAnswer">Use example in editor</button>')+
- why('Available commands','<p>This offline cell supports a beginner subset of Tcl. Try <code>set</code>, <code>puts</code>, <code>expr</code>, <code>if</code>, <code>foreach</code>, <code>for</code>, <code>while</code>, <code>incr</code>, <code>proc</code>, <code>return</code>, lists, basic dictionaries and simple regular expressions. Complex Tcl syntax and some options differ from tclsh.</p><p>The example procedure <code>pin_slack</code> and the timing lookups are ready to use. They use simulated pins. U3/A follows the rise and fall inputs in lessons 1 and 4. Other practice values come from your code. There is no file access, shell execution or live EDA connection.</p><p>Save .tcl downloads the editor text only. The timing helpers and simulated pins are provided by this page.</p>')+'</section>'
+const choices=[...titles.map((label,i)=>[chapter(i+1),label]),['#procedures','All 14 procedures'],...sections.map(([name,n])=>['#'+n,name]),['#all','Full Tcl script']];
+function options(a,b,label){
+ return '<optgroup label="'+label+'">'+choices.slice(a,b).map(([key,title])=>'<option value="'+key+'">'+esc(title)+'</option>').join('')+'</optgroup>'
 }
-function setupPractice(){
- const n=lesson,task=tasks[n-1],editor=$('scratch'),results=$('results'),go=$('execute');
- let persisted=false;
- const label=()=>{$('draftStatus').textContent=persisted?'Draft saved in this browser':'Draft kept in this open notebook'};
- function save(){
-   drafts.set(n,editor.value);
-   try{localStorage.setItem(draftKey(n),editor.value);persisted=true}catch(e){persisted=false}
-   label()
- }
- if(!drafts.has(n)){
-   let saved=null;try{saved=localStorage.getItem(draftKey(n));persisted=saved!==null}catch(e){}
-   drafts.set(n,saved===null?task.starter:saved)
- }
- editor.value=drafts.get(n);
- function gutter(){
-   $('gutter').textContent=editor.value.split('\n').map((_,i)=>i+1).join('\n');
-   $('gutter').scrollTop=editor.scrollTop
- }
- function display(){
-   const last=runs.get(n);
-   if(!last){results.innerHTML='<span class="muted">Run your code to see its output here.</span>';return}
-   const {printed='',value='',error,line,vars=[]}=last.data;
-   const stale=last.code!==editor.value||last.rise!==ex.rise||last.fall!==ex.fall;
-   let html='<div class="kind'+(error?' warning':'')+'">'+(stale?'Previous run · run again to update':error?'Check your code':'Output')+'</div>';
-   if(printed)html+='<pre class="printed">'+esc(printed.replace(/\n$/,''))+'</pre>';
-   if(error){
-     html+='<p class="warning">'+(line?'<strong>Line '+line+'</strong> · ':'')+esc(error)+'</p>'
-   }else{
-     if(value!=='')html+='<pre class="printed">'+(printed?'Result → ':'')+esc(value)+'</pre>';
-     if(!printed&&value==='')html+='<span class="muted">Finished. Use puts to print a value.</span>';
-   }
-   if(vars.length)html+=why('Variables after this run','<dl>'+vars.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd class="mono">'+esc(v||'""')+'</dd></div>').join('')+'</dl>');
-   results.innerHTML=html
- }
- function edit(){
-   if(activeWorker){stopRun();go.disabled=false}
-   save();gutter();display()
- }
- function replaceCode(text){
-   undoCode.set(n,editor.value);editor.value=text;edit();editor.focus();editor.setSelectionRange(text.length,text.length);$('restore').hidden=false;$('restore').textContent='Undo change'
- }
- function execute(){
-   stopRun();
-   const code=editor.value,{rise,fall}=ex;
-   let worker,url,timer;
-   function finish(data){
-     stopRun();go.disabled=false;
-     runs.set(n,{data,code,rise,fall});display()
-   }
-   if(!code.trim()){finish({error:'Type a command such as puts 42 first.'});return}
-   go.disabled=true;results.textContent='Running…';
-   activeWorker=()=>{clearTimeout(timer);if(worker)worker.terminate();if(url)URL.revokeObjectURL(url)};
-   try{
-     url=URL.createObjectURL(new Blob(['('+practiceWorker.toString()+')()'],{type:'text/javascript'}));
-     worker=new Worker(url);
-     worker.onmessage=e=>finish(e.data);
-     worker.onerror=e=>{e.preventDefault();finish({error:'The practice worker could not run. Check whether this browser allows local workers.'})};
-     timer=setTimeout(()=>finish({error:'This run took too long. Check for an endless loop or shorten your example.'}),2200);
-     worker.postMessage({code,helpers:helperText,pins:[['U1/A',[25,55]],['U2/A',[65,70]],['U3/A',[rise,fall]],['END/D',[100,120]]]})
-   }catch(e){finish({error:'This browser blocked local practice. Open the HTML directly in Firefox and try again.'})}
- }
- $('tryCode').onclick=()=>{editor.focus({preventScroll:true});$('practice').scrollIntoView({block:'start'})};
- $('readAgain').onclick=e=>{e.preventDefault();window.scrollTo(0,0)};
- go.onclick=execute;
- $('restart').onclick=()=>replaceCode(task.starter);
- $('copyAnswer').onclick=()=>replaceCode(task.starter+task.answer);
- $('restore').hidden=!undoCode.has(n);
- $('restore').textContent='Undo change';
- $('restore').onclick=()=>{editor.value=undoCode.get(n);undoCode.delete(n);edit();$('restore').hidden=true;editor.focus()};
- $('download').onclick=()=>{
-   const a=document.createElement('a');a.download='timing_lesson_'+n+'.tcl';
-   a.href=URL.createObjectURL(new Blob([editor.value+'\n'],{type:'text/plain'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
- };
- editor.onscroll=()=>{$('gutter').scrollTop=editor.scrollTop};
- editor.oninput=edit;
- editor.onkeydown=e=>{
-   if(e.key==='Enter'&&(e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefault();execute()}
-   else if(e.key==='Enter'&&!e.isComposing){
-     const line=editor.value.slice(0,editor.selectionStart).split('\n').pop();
-     const indent=line.match(/^\s*/)[0]+(line.trimEnd().endsWith('{')?'    ':'');
-     if(indent){e.preventDefault();editor.setRangeText('\n'+indent,editor.selectionStart,editor.selectionEnd,'end');edit()}
-   }
- };
- editor.setSelectionRange(editor.value.length,editor.value.length);
- save();gutter();display();
- return display
+$('pick').innerHTML=options(0,5,'Guided reading')+options(5,-1,'14 procedures and argument definitions')+options(-1,undefined,'Reference');
+const flows={
+1:[25,'_hdf_open hold.rpt.gz','The name hold.rpt.gz goes into path. Tcl opens it as bytes, then adds a gzip decoder. The caller stores the returned handle in fp. Its next gets reads a line of plain text.'],
+12:[125,'_hdf_opt o -min_setup_margin 20.0','Suppose the user supplied -min_setup_margin 15. The helper looks inside the caller’s array o and finds 15. Line 125 stores 15 in thr. Without that option, thr would be 20.0.'],
+18:[61,'_hdf_num 80','The timing tool has returned 80. That value passes the number test, so the caller saves 80 in r. For an empty reading the caller would save 1e9 instead.'],
+24:[145,'_hdf_parse hold.rpt','Suppose the report contains one complete path ending in slack (VIOLATED) -35. The helper returns a list with one record. The loop calls it p, then reads the value −35 from its slack field.'],
+58:[207,'_hdf_setup_slack U3/A','The caller stores the pin name in pn. This procedure receives it as pin. They both refer to U3/A. With rise 80 and fall 65, the procedure returns 65 and the caller stores it in s.'],
+66:[205,'_hdf_is_candidate U3/A','Suppose U3/A is an input and its clock flag is false. The result is 1. The caller reverses it with !, so the skip condition is false and the loop keeps going.'],
+74:[162,'_hdf_wns','Suppose the worst path has −10 ps of slack before insertion. The caller saves −10 in wns0. With a tolerance of 0.5 ps, a new value below −10.5 ps triggers an undo attempt.'],
+80:[253,'_hdf_cells_min_slack $cells','Suppose two new cells have pin slacks of 18 and 15 ps, then 19 and 9 ps. The running minimum changes from 18 to 15 to 9. The caller saves 9 in chk and compares it with the guard.'],
+91:[256,'_hdf_remove $cells','Suppose the setup check rejected two new buffers. The caller passes their collection to remove_buffer and then tries to refresh timing. Because catch absorbs errors, verify both cells are gone.'],
+96:[245,'_hdf_insert U3/A EXAMPLE_BUF 2 FIX','EXAMPLE_BUF is a sample cell type. With prefix FIX and count 2, the names are FIX_1 and FIX_2. On success the caller unpacks four values. The flag good is 1, cells holds the new objects, names holds their names and err is empty.'],
+117:[219,'_hdf_csv $csv_fh -35 no_margin END/D START CLK "" "" 2 "no pin"','The first argument tells puts where to write. The row is -35,no_margin,END/D,START,CLK,,,2,no pin. The two empty fields mean no pin was chosen and no pin slack was recorded.'],
+122:[324,'hold_div_fix hold.rpt -dry_run -hold_per_buf 20','Suppose the only violation is −35 ps. Two buffers at an estimated 20 ps each would cover it. If a pin has at least 40 ps of setup slack, the script can plan that change and return 1. A dry run still needs a timing session for pin queries and writes output files.'],
+307:[123,'hold_div_fix hold.rpt -max_paths 5 -dry_run','The declarations tell the tool that hold.rpt is required, 5 must be an integer and -dry_run is a flag. The parser stores them in o. The main loop stops after processing five violating paths, even if some had no usable pin.'],
+323:[0,'tracer_stp hold.rpt','The filename becomes rpt. The other two arguments take their defaults. The shortcut passes all three to hold_div_fix and returns its count. This call can change a loaded design.'],
+327:[0,'setupcheck U3/A','The argument U3/A becomes pin. The inner helper reads the two transition slacks. With 80 and 65 ps, the helper returns 65. The outer return passes 65 to whoever called setupcheck.']
+};
+function exampleCall(start){
+ const [line,call,body]=flows[start];
+ return why('Follow an example call','<pre class="example">'+esc(call)+'</pre><p>'+esc(body)+'</p>'+(line?'<p><a href="#'+line+'">See '+(start===307?'the argument parser':start===122?'a call from tracer_stp':'a caller')+' on line '+line+' →</a></p>':''))
 }
-let refreshPractice=null;
 
+const tasks={
+1:'Open a plain text or compressed timing report.',
+12:'Use the caller’s option if present, or return a default value.',
+18:'Turn an unusable slack reading into a numeric placeholder.',
+24:'Turn report lines into a list of timing paths.',
+58:'Read a pin’s rise and fall slack and return the smaller value.',
+66:'Check whether the pin is a non-clock input.',
+74:'Find the worst setup slack in the active timing session.',
+80:'Find the lowest setup slack across all pins of the new buffers.',
+91:'Ask the timing tool to remove a collection of buffers.',
+96:'Insert a group of buffers and report success or failure.',
+117:'Write the decision for one path to a CSV file.',
+122:'Read a hold report, choose pins and plan or apply changes.',
+307:'Look up the command options and their default values.',
+323:'Call hold_div_fix with a report and two optional settings.',
+327:'Check one pin by calling _hdf_setup_slack.'
+};
+function catalog(){
+ return '<div class="eyebrow">Procedure index</div><h1>All 14 procedures</h1><p class="lead">Start with <a href="#327">setupcheck</a> for a short call, or <a href="#122">hold_div_fix</a> for the main loop. Select a blue name inside the code to follow a call.</p><div class="catalog">'+sections.filter(([name])=>defs[name]).map(([name,n])=>'<a href="#'+n+'"><code>'+esc(name)+'</code><span>'+esc(tasks[n])+'</span></a>').join('')+'</div><a href="#307">Argument definitions</a> · <a href="#all">Full Tcl script</a>'
+}
+function explain(n){
+ if(!tips[n]){
+   if(!src[n].trim())return '';
+   const next=src.findIndex((v,i)=>i>n&&v.trim());
+   const end=next<0||sections.some(a=>a[1]===next);
+   const summary=end?(n===321?'The argument list is complete. The timing tool now knows which options the command accepts.':'This is the end of the procedure. Its result goes back to the caller.'):'This block ends here. The next line in the script is <a href="#'+[next,...path.slice(1)].join('/')+'">line '+next+'</a>.';
+   return '<div class="line-info"><strong>Line '+n+'</strong> · '+summary+'</div>'
+ }
+ const [text,terms]=tips[n];
+ return '<div class="line-info"><strong>Line '+n+'</strong> · '+esc(text)+(Object.keys(terms).length?why('Names and commands','<dl>'+Object.entries(terms).map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'):'')+'</div>'
+}
+function readProcedure(n,all){
+ const [name,start]=sections.filter(a=>a[1]<=n).pop();
+ const end=(sections.find(a=>a[1]>start)||['',330])[1]-1;
+ const label=all?'Full Tcl script':name;
+ const back=path.slice(1);
+ const prefix=back.length?'<a href="#'+back.join('/')+'">← Return to line '+back[0]+'</a>':'<a href="#procedures">← All 14 procedures</a>';
+ let html='<div class="row">'+prefix+'<span id="kicker">'+(all?'329 lines':'Lines '+start+'–'+(src[end]?end:end-1))+'</span></div><h1 class="refTitle">'+esc(label)+'</h1>';
+ if(all||[122,307,323].includes(start))html+='<p class="sample"><code>EXAMPLE_BUF</code> is a placeholder. The timing commands require an EDA tool and a loaded design.</p>';
+ if(all)return html+'<p class="muted">Choose a line number for its explanation or a procedure name to follow a call.</p><section class="cell">'+snippet(range(1,329))+'</section>';
+ html+='<p class="lead">'+esc(tasks[start])+'</p><p class="muted">Select a line number for details. Blue names open the procedure being called.</p>';
+ html+=exampleCall(start);
+ for(let i=0;i<notes.length;i++){
+   const [a,title,desc]=notes[i];if(a<start||a>end)continue;
+   let z=Math.min(end,(notes[i+1]||[330])[0]-1);
+   while(z>a&&!src[z]&&n!==z)z--;
+   const selected=n>=a&&n<=z;
+   html+='<section class="cell" id="part'+a+'"><div class="cellhead"><b>'+esc(title)+'</b><span>'+a+'–'+z+'</span></div>'+snippet(range(a,z),selected?n:0)+'<div class="out"><p>'+esc(desc)+'</p></div>'+(selected?explain(n):'')+'</section>'
+ }
+ if(start===122)html+='<a href="#307/123">See the argument definitions →</a>';
+ return html
+}
 
 function render(){
- stopRun();refreshPractice=null;
- lesson=Number((location.hash.match(/^#lesson-([1-5])$/)||[0,1])[1]);serial=0;
- $('nav').innerHTML='<h2>Notebook</h2>'+titles.map((label,i)=>'<a '+(lesson===i+1?'class="on" aria-current="page"':'')+' href="'+chapter(i+1)+'"><span>0'+(i+1)+'</span>'+label+'</a>').join('')+'<hr><p>All examples use simulated timing data. Code runs locally in your browser. Use only sample data in the practice editor.</p>';
- $('book').innerHTML=[first,second,third,fourth,fifth][lesson-1]()+practice()+
- '<div class="pager">'+(lesson>1?'<a href="'+chapter(lesson-1)+'">← '+titles[lesson-2]+'</a>':'<span></span>')+'<a class="next" href="'+chapter(lesson===5?1:lesson+1)+'">'+(lesson===5?'Start over':titles[lesson])+' →</a></div><footer>Practice uses a limited Tcl interpreter and simulated data. Drafts are stored in your browser. Sharing a lesson link does not share your draft.</footer>';
- document.title=titles[lesson-1]+' · Tcl Timing Lab';
- $('share').textContent='Copy lesson link';
- $('share').onclick=async()=>{
-   const url=location.href.split(/[?#]/)[0]+chapter(lesson);
-   try{await navigator.clipboard.writeText(url);$('share').textContent='Link copied'}catch(e){window.prompt('Copy the link to this lesson',url)}
- };
- {
+ const hash=location.hash.slice(1),index=hash==='procedures',all=hash==='all';
+ path=hash.split('/').map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=329).slice(0,16);
+ if(/^lesson-[1-5]$/.test(hash))lesson=Number(hash.slice(-1));
+ let n=path[0];serial=0;
+ const view=index?'#procedures':all?'#all':n?'#'+sections.filter(x=>x[1]<=n).pop()[1]:chapter(lesson);
+ const pos=choices.findIndex(([key])=>view===key);
+ $('pick').value=view;
+ $('prev').disabled=pos===0;$('next').disabled=pos===choices.length-1;
+ $('prev').onclick=()=>location.hash=choices[pos-1][0];$('next').onclick=()=>location.hash=choices[pos+1][0];
+ $('num').value=n||'';
+ const navItem=(i,arrow)=>choices[i]?'<a href="'+choices[i][0]+'">'+(arrow?'← ':'')+esc(choices[i][1])+(arrow?'':' →')+'</a>':'<span></span>';
+ $('book').innerHTML=(index?catalog():n||all?readProcedure(n||1,all):[first,second,third,fourth,fifth][lesson-1]())+'<div class="pager">'+navItem(pos-1,true)+navItem(pos+1,false)+'</div><footer>The editor saves text in this browser. It does not run Tcl or read timing reports. EXAMPLE_BUF is a placeholder for a library cell.</footer>';
+ document.title=choices[pos][1]+' · Tcl Timing Lab';
+ if(n||all||index){
+   document.querySelectorAll('.ln').forEach(link=>link.href='#'+[Number(link.textContent),...path.slice(1)].join('/'));
+ }else{
    document.querySelectorAll('.controls input').forEach(input=>input.oninput=()=>{
      if(input.checkValidity()&&Number.isFinite(input.valueAsNumber)){ex[input.id]=input.valueAsNumber;update()}
-     else { input.reportValidity();return }
+     else input.reportValidity()
    });
    document.querySelectorAll('.controls input').forEach(input=>input.onchange=()=>{if(!input.checkValidity())input.value=ex[input.id]});
    document.querySelectorAll('[data-reset]').forEach(button=>button.onclick=()=>{
@@ -654,12 +439,102 @@ function render(){
      $('forward').onclick=()=>{step=(step+1)%7;update()};
      $('backstep').onclick=()=>{step=Math.max(0,step-1);update()}
    }
-   refreshPractice=setupPractice();update()
+   update()
  }
- window.scrollTo(0,0);
- const current=$('nav').querySelector('.on');if(current&&$('nav').scrollWidth>$('nav').clientWidth)$('nav').scrollLeft=Math.max(0,current.offsetLeft-20)
+ $('book').scrollTop=0;
+ const focus=$('book').querySelector('.source .focus');
+ if(n&&focus&&n!==sections.filter(x=>x[1]<=n).pop()[1]){
+   const delta=focus.getBoundingClientRect().top-$('book').getBoundingClientRect().top;
+   if(delta>$('book').clientHeight*.55)$('book').scrollTop=Math.max(0,delta-90)
+ }
 }
+$('pick').onchange=e=>location.hash=e.target.value;
+$('jump').onsubmit=e=>{e.preventDefault();location.hash=String(Number($('num').value))};
 window.addEventListener('hashchange',render);
-render();
+const pad=$('pad'),workspace=$('workspace'),splitter=$('splitter');
+const padKey='timing-notes:1:'+location.pathname.replace(/\/index\.html$/,'/');
+let lines=1;
+function coords(){
+ const before=pad.value.slice(0,pad.selectionStart);
+ $('caret').textContent='Ln '+before.split('\n').length+', Col '+(before.length-before.lastIndexOf('\n'))
+}
+function changed(save=true){
+ const count=pad.value.split('\n').length;
+ if(count!==lines){lines=count;$('numbers').textContent=range(1,count).join('\n')}
+ $('numbers').scrollTop=pad.scrollTop;coords();
+ if(save){
+   try{localStorage.setItem(padKey,pad.value);$('saveState').textContent='Saved in this browser'}
+   catch(e){$('saveState').textContent='Tab only · Save .tcl to keep a copy'}
+ }
+}
+try{pad.value=localStorage.getItem(padKey)||'';if(pad.value)$('saveState').textContent='Restored from this browser'}catch(e){$('saveState').textContent='Tab only'}
+pad.oninput=()=>changed();
+pad.onscroll=()=>$('numbers').scrollTop=pad.scrollTop;
+pad.onkeyup=pad.onclick=pad.onselect=coords;
+pad.onkeydown=e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('download').click();return}
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(e.key==='Escape'){$('download').focus();return}
+ if(e.key!=='Tab'&&e.key!=='Enter')return;
+ const start=pad.selectionStart,end=pad.selectionEnd;
+ const line=pad.value.slice(0,start).split('\n').pop();
+ const indent=line.match(/^[ \t]*/)[0]+(line.trimEnd().endsWith('{')?'    ':'');
+ if(e.key==='Enter'&&!indent)return;
+ let insert=e.key==='Tab'?'    ':'\n'+indent;
+ if(e.key==='Tab'&&e.shiftKey){
+   const left=line.match(/ {1,4}$/);
+   if(!left)return;
+   pad.setSelectionRange(start-left[0].length,end);insert=''
+ }
+ e.preventDefault();
+ if(!document.execCommand||!document.execCommand(insert?'insertText':'delete',false,insert)){
+   pad.setRangeText(insert,pad.selectionStart,pad.selectionEnd,'end')
+ }
+ changed()
+};
+function saveFile(name,text){
+ const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('download').onclick=()=>saveFile('my-timing-notes.tcl',pad.value);
+const old=new Map();
+for(let i=1;i<=5;i++){
+ try{const text=localStorage.getItem('timing-lab:practice:v1:'+location.pathname+':'+i);if(text)old.set(i,text)}catch(e){}
+}
+if(old.size){
+ const menu=$('oldDraft');menu.hidden=false;menu.innerHTML='<option value="">Old drafts</option>'+[...old.keys()].map(i=>'<option value="'+i+'">Save lesson '+i+'</option>').join('');
+ menu.onchange=()=>{const i=Number(menu.value);if(old.has(i))saveFile('lesson-'+i+'.tcl',old.get(i));menu.value=''}
+}
+async function copyText(id,text){
+ const btn=$(id),label=btn.textContent;
+ try{await navigator.clipboard.writeText(text);btn.textContent='Copied';setTimeout(()=>btn.textContent=label,1300)}
+ catch(e){if(id==='copyCode'){pad.focus();pad.select();btn.textContent='Press Ctrl+C';setTimeout(()=>btn.textContent='Copy',2200)}else window.prompt('Copy this link',text)}
+}
+$('copyCode').onclick=()=>copyText('copyCode',pad.value);
+$('share').onclick=()=>copyText('share',location.href.split(/[?#]/)[0]+(location.hash||'#lesson-1'));
+$('togglePad').onclick=()=>{
+ const hidden=workspace.classList.toggle('readonly');
+ $('togglePad').textContent=hidden?'Show editor':'Hide editor';$('togglePad').setAttribute('aria-expanded',String(!hidden))
+};
+const stacked=()=>window.matchMedia('(max-width:780px)').matches;
+function setSplit(value){
+ const p=Math.min(70,Math.max(30,Math.round(value)));
+ workspace.style.setProperty(stacked()?'--stack':'--read',p+'%');
+ splitter.setAttribute('aria-valuenow',p);splitter.setAttribute('aria-orientation',stacked()?'horizontal':'vertical')
+}
+splitter.onpointerdown=e=>{splitter.setPointerCapture(e.pointerId);e.preventDefault()};
+splitter.onpointermove=e=>{
+ if(!splitter.hasPointerCapture(e.pointerId))return;
+ const r=workspace.getBoundingClientRect();setSplit(100*(stacked()?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width))
+};
+splitter.ondblclick=()=>setSplit(54);
+splitter.onkeydown=e=>{
+ if(!/^Arrow(Left|Up|Right|Down)$/.test(e.key))return;
+ e.preventDefault();setSplit(Number(splitter.getAttribute('aria-valuenow'))+(/Left|Up/.test(e.key)?-3:3))
+};
+function syncSplit(){setSplit(parseFloat(workspace.style.getPropertyValue(stacked()?'--stack':'--read'))||54)}
+window.addEventListener('resize',syncSplit);
+syncSplit();changed(false);render();
+
 </script>
-</body></html>
+</body>
+</html>
